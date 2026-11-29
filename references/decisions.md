@@ -72,8 +72,9 @@ the reference each entry points to.
   expressions back into one unless the scalars are opaque (`reactant.md`). Compile time stays constant in `n`
   (0.6 s against 15-35 s for a dense constant at 4·10^6), run time equal on CUDA.
 - **Consequences:** a new pattern needs a `traced_array` method; `test/reactant/runtests.jl` fails when a constant of
-  `n` elements appears. On XLA CPU the structured weights of a reduction run 2-5x slower than a dense constant
-  (YNNPACK fusion), accepted for the compile time and the program size.
+  `n` elements appears. On XLA CPU on Windows the structured weights of a reduction run 2-5x slower than a dense
+  constant (its custom YNNPACK fusion takes no concatenation, EnzymeAD/Reactant.jl#3854; Linux is not affected),
+  accepted for the compile time and the program size.
 - **Status:** active
 
 ## D-009 (2026-11-28) `dot` with a dense array is a lazy reduction, with its own Mooncake rule

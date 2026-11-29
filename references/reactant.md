@@ -51,10 +51,12 @@ Run time at `n = 10^6`:
 
 - CUDA (MX150): equal within the noise (PatternVector 3.8-4.2 ms, dense 4.2-6.3 ms; 4·10^6: 5.2-7.5 ms against
   5.5-11 ms), the structural operations fused into the reduction.
-- XLA CPU: Fill as fast as dense (0.9 against 1.1 ms); PaddedFill and PaddedEvenOdd 2.5 ms, EvenOdd 5.2 ms. XLA CPU
-  sends the multiply-exp-reduce to a YNNPACK fusion that takes no concatenation, so the weights are computed by a
-  separate loop fusion into a buffer of `n`, read back by the reduction; the EvenOdd broadcast-bitcast does stay
-  inside the YNNPACK fusion but runs slower there. A dense constant is a buffer read once.
+- XLA CPU on Windows: Fill as fast as dense (0.9 against 1.1 ms); PaddedFill and PaddedEvenOdd 2.5 ms, EvenOdd 5.2 ms.
+  The Windows build sends the multiply-exp-reduce to a custom (YNNPACK) fusion that takes no concatenation, so the
+  weights are computed by a separate loop fusion into a buffer of `n`, read back by the reduction; the EvenOdd
+  broadcast-bitcast does stay inside the custom fusion but runs slower there. A dense constant is a buffer read once.
+  On Linux (WSL2, same machine, 2026-11-29) the three forms take the same time (~3 ms, no custom fusion): reported as
+  EnzymeAD/Reactant.jl#3854, reproduced there without PatternVectors.
 
 ## Rejected alternatives
 
