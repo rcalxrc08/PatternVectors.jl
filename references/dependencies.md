@@ -9,7 +9,7 @@ _Why each dependency exists, hard or weak, and its compat floor._ (Layer 3 refer
 | `Reactant` | weak (`ReactantExt`) | PatternVectors in XLA programs without their `n` values | `0.2.309` (the version tested, with Enzyme 0.13.220) |
 | `Mooncake` | weak (`MooncakeExt`) | the mixed-broadcast rule | `0.5`; the extension uses `Mooncake.Nfwd`, which exists since 0.5.25: the floor should be raised (`state/STATUS.md`) |
 | `ReverseDiff` | weak (`ReverseDiffExt`) | broadcast style precedence, `dot` recording | 1 (the style fix targets 1.18's `TrackedStyle`) |
-| `SparseArrays` | weak (`SparseArraysExt`) | promote to the sparse style | stdlib |
+| `SparseArrays` | weak (`SparseArraysExt`) | promote to the sparse style; `dot` with a sparse vector (#25) | stdlib |
 
 Test-only: Zygote 0.7.18 (deferred cotangents, #19), Enzyme 0.13, Mooncake 0.5, ReverseDiff 1.18, LazyArrays 2,
 DifferentiationInterface. Registered in the private registry `rcalxrc08/LocalRegistry`; FinancialFFT and

@@ -1,7 +1,7 @@
 # Status
 
 _What is in flight. Layer 4: volatile, rewritten freely; GitHub issues are the source of truth for tasks, this file is
-the index an agent reads first._ Updated: 2026-11-28
+the index an agent reads first._ Updated: 2026-11-30
 
 ## Current focus
 
@@ -23,7 +23,6 @@ branch is merged.
 | FluxML/Zygote.jl#1602 | Zygote mis-differentiates dense references with `ifelse` | `@test_broken` cases |
 | local Enzyme on Julia 1.13 | `test_Enzyme.jl` aborted at line 37 locally (`handleKnownCallDerivatives`), not on CI | CI on 1.11 and 1.12 |
 | Enzyme on CUDA | fails on the MX150 even for dense `CuArray`s; `MixedDuplicated` with a `PatternVector` | not verifiable on this machine |
-| `dot` with a `SparseVector` | `MethodError`: ambiguous with SparseArrays' `dot(::AbstractVector, ::AbstractCompressedVector)` (on `main` before D-009 too) | `dot(collect(p), y)`; #25 |
 
 ## Technical debt
 

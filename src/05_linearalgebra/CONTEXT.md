@@ -21,7 +21,7 @@
 
 ## Outputs
 
-`dot` equal to the dense `dot`, real and complex, for any dense argument (ranges, views, integers; sparse is ambiguous, #25), without an
+`dot` equal to the dense `dot`, real and complex, for any dense argument (ranges, views, integers; sparse vectors and their views through SparseArrays' stored-entry sum, #25), without an
 array of the products. Checked by `test/runtests.jl` ("dot"), `test/test_Zygote.jl`, `test/test_Mooncake.jl`
 ("Mooncake rule for dot"), `test/test_Enzyme.jl`, `test/cuda_tests.jl`.
 

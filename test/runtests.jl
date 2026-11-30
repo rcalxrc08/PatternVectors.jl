@@ -671,7 +671,22 @@ end
     p_big, y_big = PatternVector(10^5 + 1, PaddedEvenOddPattern(1.0, 4.0, 2.0, 1.0)), randn(10^5 + 1)
     dot(p_big, y_big)
     @test (@allocated dot(p_big, y_big)) < 1000
+    # sparse vectors and their views: SparseArrays' sum over the stored entries (#25)
+    for m in (8, 9), p in (PatternVector(m, EvenOddPattern(-1.0, 3.0)), PatternVector(m, PaddedEvenOddPattern(1.0, 4.0, 2.0, 1.0)), PatternVector(m, EvenOddPattern(1.0 + 2.0im, -1.0im)), PatternVector(m, ZeroPattern(0.0)))
+        p_dense = collect(p)
+        S = sprand(m, 3, 0.5)
+        for v in (sprand(m, 0.5), sprand(ComplexF64, m, 0.5), spzeros(m), view(S, :, 2), view(sprand(m + 2, 0.5), 2:(m+1)))
+            @test dot(p, v) ≈ dot(p_dense, collect(v))
+            @test dot(v, p) ≈ dot(collect(v), p_dense)
+        end
+        @test_throws DimensionMismatch dot(p, sprand(m + 1, 0.5))
+        @test_throws DimensionMismatch dot(sprand(m + 1, 0.5), p)
+    end
     # ambiguities among the methods of this package (those with the methods of other packages depend on what is loaded)
     own(m) = parentmodule(m) === PatternVectors || startswith(string(parentmodule(m)), "ReverseDiffExt")
     @test isempty(filter(pair -> any(m -> m.name == :dot, pair) && all(own, pair), detect_ambiguities(PatternVectors)))
+    # with SparseArrays loaded, the pairs with a sparse vector resolve to the extension's methods (#25)
+    sparse_ext = Base.get_extension(PatternVectors, :SparseArraysExt)
+    @test parentmodule(which(dot, Tuple{PatternVector{Float64, EvenOddPattern{Float64}}, SparseVector{Float64, Int}})) === sparse_ext
+    @test parentmodule(which(dot, Tuple{SparseVector{Float64, Int}, PatternVector{Float64, EvenOddPattern{Float64}}})) === sparse_ext
 end
