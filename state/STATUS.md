@@ -14,7 +14,7 @@ branch is merged.
 |:--|:--|:--|:--|
 | Layered context | `context-layers` | #22 | review, merge, push |
 | Reactant extension: PatternVectors reach XLA as fills, concatenations and broadcasts of the pattern values, never as `n` values (D-008) | `main` (bfb9ab9) | #24 | merged; strided sums for `dot` measured slower than the lazy reduction on the CPU, dropped |
-| `dot` as a lazy reduction, Mooncake rule on `pattern_dot` (D-009) | `main`, 0.1.10 | #26 | merged and released; next FinancialFFT and VibratoMonteCarlo measure `dot` against `sum(w .* y)` again |
+| `dot` as a lazy reduction, Mooncake rule on `pattern_dot` (D-009) | `main`, 0.1.10 | #26 | released; measured downstream 2026-11-30: FinancialFFT Lewis (one site) 2-10% faster with `dot`, adopted (269053d); VibratoMonteCarlo has no site (dense weights) |
 
 ## Known issues
 
