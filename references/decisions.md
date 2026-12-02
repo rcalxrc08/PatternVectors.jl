@@ -90,3 +90,9 @@ the reference each entry points to.
   broadcast indexes element by element); any other Mooncake path for `dot` (complex, views, mixed precision) stays the
   derived rule. FinancialFFT and VibratoMonteCarlo can measure `dot` again against `sum(w .* y)`.
 - **Status:** active
+
+## Search visibility (2026-12-02)
+
+The docs set `canonical` to https://rcalxrc08.github.io/PatternVectors.jl/, so the versioned and unversioned copies of a page count as one for search
+engines, and `CITATION.cff` gives GitHub and Zenodo the citation metadata; the GitHub description, homepage and topics
+were set at the same time.

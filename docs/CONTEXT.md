@@ -18,6 +18,7 @@ The Documenter site, published with GitHub Pages from Actions (`DeployPage.yml`)
 - The design files are identical copies across the rcalxrc08 packages: edit them together (`references/docs_design.md`).
 - The gradient chart of `performance.md` is static data in `figures.jl`: update the table and the chart together.
 - A changed signature updates its docstring, the page that shows it and `references/public_api.md` in the same commit.
+- `make.jl` sets `canonical = "https://rcalxrc08.github.io/PatternVectors.jl/"` in `Documenter.HTML`, so search engines index one copy of each page; change it with the deployment.
 
 ## Outputs
 

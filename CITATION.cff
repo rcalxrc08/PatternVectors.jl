@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "PatternVectors.jl"
+abstract: "Immutable vectors stored as patterns in Julia: a handful of values and the rules for where they go, for quadrature weights and structured data."
+authors:
+  - family-names: Scaramuzzino
+    given-names: Nicola
+version: "0.1.11"
+license: MIT
+repository-code: "https://github.com/rcalxrc08/PatternVectors.jl"
+url: "https://rcalxrc08.github.io/PatternVectors.jl/"
+keywords:
+  - vectors
+  - lazy arrays
+  - quadrature
+  - numerical integration
+  - julia
