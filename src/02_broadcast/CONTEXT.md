@@ -7,7 +7,7 @@ on the dense array's device.
 
 | Load | Why |
 |:--|:--|
-| `broadcast.jl` | `ArrayStylePatternVector{P}`, `PatternMixtureArrayStyle{N, T}`, `materialize_pattern` calls, `materialize_if_needed`, `materialize_mixture`, `get_style`, `similar` |
+| `broadcast.jl` | `ArrayStylePatternVector{P}`, `PatternMixtureArrayStyle{N, T}`, `materialize_pattern` calls, `materialize_if_needed`, `materialize_mixture`, `mixture_arg`, `get_style`, `similar` |
 | `references/broadcast.md` | the promises of `materialize_if_needed` and what breaks them |
 | `references/mooncake.md` | `materialize_mixture` is the hook of the Mooncake rule |
 
@@ -18,7 +18,8 @@ on the dense array's device.
   `PatternMixtureArrayStyle`s (with `CuArrayStyle`) are unwrapped by `get_style`, so `materialize_mixture` always gets
   the innermost style.
 - `materialize_mixture(style, f, args...)` stays the single hook for the AD rules of broadcasts: any new broadcast path
-  goes through it (`dot`, a reduction, has its own Mooncake rule on `pattern_dot`, D-009).
+  goes through it (`dot`, a reduction, has its own Mooncake rule on `pattern_dot`, D-009). Its arguments pass through
+  `mixture_arg` (the identity; Mooncake collects float ranges there, #27).
 - In-place broadcasts (`d .= …`) do not go through this path.
 
 ## Outputs

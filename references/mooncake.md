@@ -18,6 +18,11 @@ Status as of 2026-11-02: the rule described here is on `main`, on top of 0.1.5 (
 - `ext/MooncakeExt.jl` (84 lines): reverse rule for `materialize_mixture`, one code path for every array
   type, written for cheap broadcasts such as Simpson weights (`h / 3 * sum(W .* y)`).
   - Enabled per signature through `Mooncake._is_primitive`; otherwise Mooncake's derived rule is used.
+  - Float ranges (#27, 2026-12-06): every argument enters `materialize_mixture` through `mixture_arg`, the identity,
+    which the extension overlays (`@mooncake_overlay`) to `collect` an `AbstractRange{<:IEEEFloat}`; the range then has
+    the dense role and Mooncake differentiates `collect` itself. Before, a range made the signature unsupported, and
+    the derived rule failed on `copy(::TwicePrecision)` once another mixed broadcast had been compiled (VibratoMonteCarlo's
+    trapezoid weights on its Analytic grid). Gradients equal those on the collected range to 3e-15.
 - A second rule, on `pattern_dot` (2026-11-28, D-009): `dot` with a dense array is a lazy reduction, which Mooncake
   would differentiate element by element (and not at all on GPUArrays' `mapreduce`). Cotangent of the dense array
   `x .* Δ`, of the pattern values `cotangent!` on `y .* Δ`; real floats of one type or constant integer weights,

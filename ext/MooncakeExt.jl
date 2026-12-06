@@ -1,7 +1,7 @@
 module MooncakeExt
 
 using PatternVectors, Mooncake
-using PatternVectors: materialize_mixture
+using PatternVectors: materialize_mixture, mixture_arg
 using Mooncake: CoDual, NoRData, NoTangent, DefaultCtx, ReverseMode, primal, tangent, tangent_type, zero_tangent, zero_rdata, rdata, primal_to_tangent!!
 using Mooncake.Nfwd: NDual
 using Base: IEEEFloat
@@ -16,6 +16,11 @@ using Base.Broadcast: Broadcasted, instantiate
 # argument, evaluating `f` again with that argument seeded as an NDual, so cheap functions such as `w .* x` cost
 # little more than the broadcast. The passes are broadcasts and reductions: they run on any array type (e.g. CuArray).
 # Unsupported signatures fall back to the rule derived by Mooncake.
+
+# A float range in a mixed broadcast (`w .* exp.(range(a, b, length = n))`) enters the rule below as a dense vector:
+# the rule has no role for it, and the rule Mooncake derived instead failed on copy(::TwicePrecision), or not,
+# depending on what had been compiled before (#27). Mooncake differentiates `collect` of a range itself.
+Mooncake.@mooncake_overlay mixture_arg(x::AbstractRange{<:IEEEFloat}) = collect(x)
 
 # How an argument of the broadcast is differentiated. Foldable: constant at compile time in the pullback.
 Base.@assume_effects :foldable function arg_role(::Type{A}) where {A}

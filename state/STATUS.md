@@ -5,6 +5,10 @@ the index an agent reads first._ Updated: 2026-11-30
 
 ## Current focus
 
+#27 (2026-12-06, unreleased): a float range in a mixed broadcast failed under Mooncake (`copy(::TwicePrecision)`,
+order-dependent); fixed by the `mixture_arg` hook, which the Mooncake extension overlays to collect the range. Release
+it as 0.1.12, then drop VibratoMonteCarlo's workaround (`init_lrm_vec` of Analytic collects its nodes).
+
 Layered context (#22) on branch `context-layers`: done when `test/context.jl` and the full suite are green and the
 branch is merged.
 

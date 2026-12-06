@@ -191,3 +191,18 @@ end
     @test all(values(gp.fields.pattern.fields) .≈ (sum(x[1:2:end]), sum(x[2:2:end])))
     @test gx ≈ collect(eo)
 end
+
+# A float range in a mixed broadcast (#27): the rule Mooncake derived failed on copy(::TwicePrecision), depending on
+# what had been compiled before. Under Mooncake the range is collected (mixture_arg); against the same broadcast on
+# the collected range, in an order that failed before.
+@testset "Mooncake mixed broadcast with a float range (#27)" begin
+    w = PatternVector(11, PaddedFillPattern(Int8(1), Int8(2), Int8(1)))
+    weighted(x) = (z = range(-x[1], x[2], length = 11); sum(collect(w .* exp.(z) .* (step(z) / 2))))
+    plain(x) = (z = range(-x[1], x[2], length = 11); sum(collect(w .* exp.(z))))
+    weighted_ref(x) = (z = range(-x[1], x[2], length = 11); sum(collect(collect(w) .* exp.(collect(z)) .* (step(z) / 2))))
+    plain_ref(x) = (z = range(-x[1], x[2], length = 11); sum(collect(collect(w) .* exp.(collect(z)))))
+    x = [0.9, 1.9]
+    for (f, f_ref) in ((weighted, weighted_ref), (plain, plain_ref), (weighted, weighted_ref))
+        @test mooncake_gradient(f, x)[1] ≈ mooncake_gradient(f_ref, x)[1] rtol = 1e-13
+    end
+end

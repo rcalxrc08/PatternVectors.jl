@@ -141,7 +141,7 @@ function Base.materialize(bc::Base.Broadcast.Broadcasted{PatternMixtureArrayStyl
     # map (not broadcast) over the argument tuple: it stays inferable for nested broadcasts
     mat_args = map(materialize_if_needed, bc.args)
     bc_flat = Broadcast.flatten(Base.Broadcast.Broadcasted(get_style(bc.style), bc.f, mat_args))
-    return materialize_mixture(bc_flat.style, bc_flat.f, bc_flat.args...)
+    return materialize_mixture(bc_flat.style, bc_flat.f, map(mixture_arg, bc_flat.args)...)
 end
 
 # Output container of `copy`, used by the callers that instantiate and copy the Broadcasted directly instead of
@@ -149,6 +149,11 @@ end
 function Base.similar(bc::Base.Broadcast.Broadcasted{<:PatternMixtureArrayStyle}, ::Type{ElType}, dims) where {ElType}
     return similar(Base.Broadcast.Broadcasted(get_style(bc.style), bc.f, bc.args, bc.axes), ElType, dims)
 end
+
+# Each argument of the flat broadcast as it enters materialize_mixture: unchanged. A hook for the AD extensions:
+# under Mooncake a float range is collected (MooncakeExt, #27), since its rule supports dense arrays and the rule
+# Mooncake derives for a range failed on copy(::TwicePrecision).
+mixture_arg(x) = x
 
 # Broadcast of a flat function over already materialized arguments (dense arrays, PatternVectors, scalars).
 # Single entry point for AD-specific rules (see MooncakeExt).
