@@ -9,6 +9,7 @@ The Documenter site, published with GitHub Pages from Actions (`DeployPage.yml`)
 | `make.jl` | pages, `checkdocs = :exports`, assets copied from `etc/` |
 | `figures.jl` | the home page figures (every pattern as a strip of cells), the gradient chart of `performance.md`, `hero_stats()` |
 | `surface.jl` | palette and colour helpers used by `figures.jl` |
+| `formulas.jl` | Newton–Cotes weights, panel and composite errors generated with Symbolics for `usage.md`; checks that the composite weights are the patterns of the page |
 | `references/docs_design.md` | the shared site design, table alignment, what is static data |
 | `references/public_api.md` | every exported name is documented |
 | `references/workflows.md` | how to build the docs locally |

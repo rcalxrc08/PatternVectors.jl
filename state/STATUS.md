@@ -1,9 +1,13 @@
 # Status
 
 _What is in flight. Layer 4: volatile, rewritten freely; GitHub issues are the source of truth for tasks, this file is
-the index an agent reads first._ Updated: 2026-12-06
+the index an agent reads first._ Updated: 2026-12-08
 
 ## Current focus
+
+Docs (2026-12-08, branch `docs-symbolics`, for review): `usage.md` "Quadrature weights" derives the Newton–Cotes
+weights, their panel and composite errors with Symbolics (`docs/formulas.jl`) and checks that the composite weights are
+the patterns of the page; a build-time table shows the orders 2 and 4.
 
 #27 (2026-12-06, released in 0.1.12): a float range in a mixed broadcast failed under Mooncake
 (`copy(::TwicePrecision)`, order-dependent); fixed by the `mixture_arg` hook, which the Mooncake extension overlays to

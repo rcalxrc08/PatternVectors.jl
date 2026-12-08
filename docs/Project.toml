@@ -2,10 +2,13 @@
 BenchmarkTools = "6e4b80f9-dd63-53aa-95a3-0cdb28fa8baf"
 ChainRulesCore = "d360d2e6-b24c-11e9-a2a3-2a2ae2dbcce4"
 Documenter = "e30172f5-a6a5-5a46-863b-614d45cd2de4"
+Latexify = "23fbe1c1-3f47-55db-b15f-69d7ec21a316"
 LinearAlgebra = "37e2e46d-f89d-539d-b4ee-838fcccc9c8e"
+Markdown = "d6f4376e-aef5-505a-96c1-9c027394607a"
 PatternVectors = "92638b5e-77be-42fd-8598-99573a47aaa0"
 Plots = "91a5bcdd-55d7-5caf-9e0b-520d859cae80"
 Printf = "de0858da-6303-5e67-8744-51eddeeeb8d7"
+Symbolics = "0c5d862f-8b57-4792-8d23-62f2024744c7"
 Zygote = "e88e6eb3-aa80-5325-afca-941959d7151f"
 
 [sources]
@@ -15,7 +18,9 @@ PatternVectors = {path = ".."}
 BenchmarkTools = "1"
 ChainRulesCore = "1"
 Documenter = "1"
+Latexify = "0.16"
 LinearAlgebra = "1"
 PatternVectors = "0.1"
 Plots = "1"
+Symbolics = "7"
 Zygote = "0.6, 0.7"
