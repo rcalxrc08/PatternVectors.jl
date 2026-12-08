@@ -12,3 +12,6 @@ _The site design shared by the docs of all the rcalxrc08 packages._ (Layer 3 ref
   `docs/src/assets/figures/` (git-ignored).
 - The logo and favicon live in `etc/` and are copied by `make.jl`.
 - Markdown tables need `|:--|`: plain `|---|` columns are right-aligned.
+- Derived formulas are generated with Symbolics at build time (`docs/formulas.jl`, a module `DocumentationFormulas` of
+  its own in `make.jl`, called by `@eval` blocks), from the package's own functions, and each is checked numerically
+  against the package before it is shown (as in VibratoMonteCarlo.jl): no derived formula is typed by hand.

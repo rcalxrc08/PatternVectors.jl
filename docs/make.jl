@@ -9,5 +9,10 @@ end
 module DocumentationFigures
 include(joinpath(@__DIR__, "figures.jl"))
 end
+# The derived formulas are generated with Symbolics (formulas.jl, called by the @eval blocks of the pages), in a module
+# of their own too.
+module DocumentationFormulas
+include(joinpath(@__DIR__, "formulas.jl"))
+end
 DocMeta.setdocmeta!(PatternVectors, :DocTestSetup, :(using PatternVectors); recursive = true)
 makedocs(format = Documenter.HTML(prettyurls = get(ENV, "CI", nothing) == "true", canonical = "https://rcalxrc08.github.io/PatternVectors.jl/", assets = ["assets/favicon.ico", "assets/figures.css", "assets/style.css", "assets/site.css", "assets/home.css", "assets/dark.js"], edit_link = "main"), repo = Remotes.GitHub("rcalxrc08", "PatternVectors.jl"), sitename = "PatternVectors.jl", modules = [PatternVectors], checkdocs = :exports, pages = ["Home" => "index.md", "Guides" => ["Getting started" => "usage.md", "Automatic differentiation" => "ad.md", "Performance" => "performance.md", "New patterns" => "patterns.md"], "Reference" => ["API" => "api.md"]])
