@@ -11,7 +11,8 @@ _The two styles and the promises of `materialize_if_needed`._ (Layer 3 reference
   not fix its dimension, e.g. Reactant's `ConcreteRArray`).
 
 A mixed broadcast goes through `materialize_if_needed` on its arguments, recursively, then through
-`Broadcast.flatten` and `materialize_mixture(style, f, args...)`, the single hook for AD rules.
+`Broadcast.flatten` and `materialize_mixture(style, f, args...)`, the single hook for AD rules. `materialize_mixture`
+only forwards `f` and the arguments, so it declares `f::F, args::Vararg{Any, N}` to be specialized on them (#28, D-010).
 
 ## The promises (keep them)
 

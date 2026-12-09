@@ -157,4 +157,6 @@ mixture_arg(x) = x
 
 # Broadcast of a flat function over already materialized arguments (dense arrays, PatternVectors, scalars).
 # Single entry point for AD-specific rules (see MooncakeExt).
-materialize_mixture(style, f, args...) = Base.materialize(Base.Broadcast.Broadcasted(style, f, args))
+# Specialized on f and on the arguments (#28): only passed through, they would not be by default, and every mixed
+# broadcast would be one dynamic dispatch building its Broadcasted type at run time.
+materialize_mixture(style, f::F, args::Vararg{Any, N}) where {F, N} = Base.materialize(Base.Broadcast.Broadcasted(style, f, args))

@@ -1,9 +1,12 @@
 # Status
 
 _What is in flight. Layer 4: volatile, rewritten freely; GitHub issues are the source of truth for tasks, this file is
-the index an agent reads first._ Updated: 2026-12-08
+the index an agent reads first._ Updated: 2026-12-09
 
 ## Current focus
+
+#28 (2026-12-09, D-010, main, unreleased): `materialize_mixture` specialized on `f` and its arguments; a mixed
+broadcast saves 5 allocations and about 1.4 μs of dynamic dispatch.
 
 Docs (2026-12-08, branch `docs-symbolics`, for review): `usage.md` "Quadrature weights" derives the Newton–Cotes
 weights, their panel and composite errors with Symbolics (`docs/formulas.jl`) and checks that the composite weights are

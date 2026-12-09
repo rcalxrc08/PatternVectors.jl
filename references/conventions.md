@@ -13,4 +13,7 @@ _Coding standards that hold in every stage._ (Layer 3 reference.)
 - Reuse before writing: the author's packages, then established libraries.
 - Formatting: JuliaFormatter with `.JuliaFormatter.toml` (`margin = 1200`, `whitespace_typedefs = true`,
   `trailing_comma = false`): `julia -e 'using JuliaFormatter; format(".")'`.
+- A method that only forwards a `Function`, a `Type` or a `Vararg` to another call declares it with a type parameter
+  (`f::F`, `::Type{T}`, `args::Vararg{Any, N}`): otherwise Julia does not specialize on it and the call is a dynamic
+  dispatch (#28, D-010).
 - Markdown tables in the docs need `|:--|`: plain `|---|` columns are right-aligned.

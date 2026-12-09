@@ -91,6 +91,18 @@ the reference each entry points to.
   derived rule. FinancialFFT and VibratoMonteCarlo can measure `dot` again against `sum(w .* y)`.
 - **Status:** active
 
+## D-010 (2026-12-09, #28) Forwarding methods carry type parameters for their functions and varargs
+
+- **Decision:** `materialize_mixture(style, f::F, args::Vararg{Any, N}) where {F, N}`; every method that only passes a
+  `Function`, a `Type` or a `Vararg` on to another call declares it with a type parameter (`conventions.md`).
+- **Why:** Julia does not specialize on such arguments when the body does not call them, so every mixed broadcast was a
+  dynamic dispatch building its `Broadcasted` at run time. With the parameters, `w .* x` (n = 4001, PaddedEvenOddPattern)
+  drops from 8 to 3 allocations and from 4.5 to 3.1 μs; `sum(w .* exp.(x))` from 8 to 3 allocations, its time (31-35 μs)
+  within the noise (2026-12-09, fresh processes, Julia 1.13, i7-8550U).
+- **Consequences:** the Mooncake rule still matches the call through `Vararg` (unchanged). The same pattern in
+  FinancialMonteCarlo is tracked in FinancialMonteCarlo#104.
+- **Status:** active
+
 ## Search visibility (2026-12-02)
 
 The docs set `canonical` to https://rcalxrc08.github.io/PatternVectors.jl/, so the versioned and unversioned copies of a page count as one for search
