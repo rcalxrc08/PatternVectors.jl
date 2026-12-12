@@ -1,16 +1,19 @@
 # Status
 
 _What is in flight. Layer 4: volatile, rewritten freely; GitHub issues are the source of truth for tasks, this file is
-the index an agent reads first._ Updated: 2026-12-09
+the index an agent reads first._ Updated: 2026-12-12
 
 ## Current focus
 
-#28 (2026-12-09, D-010, main, unreleased): `materialize_mixture` specialized on `f` and its arguments; a mixed
-broadcast saves 5 allocations and about 1.4 μs of dynamic dispatch.
+#28 (2026-12-09, D-010, released in 0.1.13 on 2026-12-12): `materialize_mixture` specialized on `f` and its
+arguments; a mixed broadcast saves 5 allocations and about 1.4 μs of dynamic dispatch. Against 0.1.12 on the benchmark
+suite (minima of three alternating fresh processes per version, same manifest): the package benchmarks 5% faster in
+geometric mean, mixed broadcasts up to 21% and Zygote gradients of `sum(sin.(p) .* x)` 7 to 18% faster, none slower
+beyond the run-to-run spread, no benchmark with more allocations; the dense controls 1.02.
 
-Docs (2026-12-08, branch `docs-symbolics`, for review): `usage.md` "Quadrature weights" derives the Newton–Cotes
-weights, their panel and composite errors with Symbolics (`docs/formulas.jl`) and checks that the composite weights are
-the patterns of the page; a build-time table shows the orders 2 and 4.
+Docs (2026-12-08, merged into `main`): `usage.md` "Quadrature weights" derives the Newton–Cotes weights, their panel and
+composite errors with Symbolics (`docs/formulas.jl`) and checks that the composite weights are the patterns of the page;
+a build-time table shows the orders 2 and 4.
 
 #27 (2026-12-06, released in 0.1.12): a float range in a mixed broadcast failed under Mooncake
 (`copy(::TwicePrecision)`, order-dependent); fixed by the `mixture_arg` hook, which the Mooncake extension overlays to
