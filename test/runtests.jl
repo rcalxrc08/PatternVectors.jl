@@ -637,6 +637,11 @@ include("test_Enzyme.jl")
         res = @. (2 * counted()) * x * s
         @test calls[] == n
         @test res ≈ 4 .* x .* s_dense
+        # A Rational literal is arithmetic too (#31): built once, not once per element.
+        @test PatternVectors.materialize_if_needed(Broadcast.broadcasted(//, 1, 4)) === 1 // 4
+        rational(s, x) = @. s * x / (1 // 4 + x^2)
+        @test rational(s, x) isa Vector
+        @test rational(s, x) == @. s_dense * x / (0.25 + x^2)
     end
 end
 

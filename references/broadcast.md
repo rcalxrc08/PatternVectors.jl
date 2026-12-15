@@ -20,9 +20,11 @@ only forwards `f` and the arguments, so it declares `f::F, args::Vararg{Any, N}`
   once per distinct value.
 - A mixed or dense sub-expression stays lazy, so everything fuses in one loop. Computing it on its own allocates one
   array per level of nesting (`a * real(s * y)` took 4 times the memory up to 0.1.4).
-- Plain arithmetic on scalars (`ScalarArithmetic`) is evaluated once: `Broadcast.flatten` allocates for every element on
-  a nested scalar like `a / (2 * pi)` (67 times the memory up to 0.1.4). Do not extend this to arbitrary functions,
-  they can be impure: as in Base, `rand()` in a broadcast must stay element by element.
+- Plain arithmetic on scalars (`ScalarArithmetic`: `+ - * / ^ //`) is evaluated once: `Broadcast.flatten` allocates for
+  every element on a nested scalar like `a / (2 * pi)` (67 times the memory up to 0.1.4), and a Rational literal
+  `1 // 4` was built once per element, gcd included (4 times the time of the float literal up to 0.1.13, #31). Do not
+  extend this to arbitrary functions, they can be impure: as in Base, `rand()` in a broadcast must stay element by
+  element.
 - In-place broadcasts (`d .= …`) do not go through this path.
 
 The tests in "Nested mixed broadcasts" (`test/runtests.jl`) pin these rules, memory included. They fail when mixed
