@@ -5,9 +5,11 @@ the index an agent reads first._ Updated: 2026-12-15
 
 ## Current focus
 
-#31 (2026-12-15, branch `rational-scalar-31`, PR): `//` joins `ScalarArithmetic`, so a Rational literal in a mixed
+#31 (2026-12-15, merged in a4e7d7b from PR #32, unreleased): `//` joins `ScalarArithmetic`, so a Rational literal in a mixed
 broadcast (`@. w * exp(-x) / (1 // 4 + x^2)`) is built once instead of once per element: 126 against 29 μs on 2001
-elements, values unchanged. Found by FinancialFFT.jl#111 (its GPU Lewis smile path, `lewis.jl:162-163`).
+elements, values unchanged (12 number types, six AD back-ends, the GPU). Against `main`: CPU values 19-44x and Enzyme reverse
+2-2.7x faster, GPU values 3x (2^20 elements) and Enzyme reverse 5.5x, Zygote unchanged (numbers on PR #32). Found by
+FinancialFFT.jl#111 (its GPU Lewis smile path, `lewis.jl:162-163`).
 
 #28 (2026-12-09, D-010, released in 0.1.13 on 2026-12-12): `materialize_mixture` specialized on `f` and its
 arguments; a mixed broadcast saves 5 allocations and about 1.4 μs of dynamic dispatch. Against 0.1.12 on the benchmark
