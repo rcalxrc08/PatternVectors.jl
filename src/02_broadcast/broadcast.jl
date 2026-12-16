@@ -124,7 +124,8 @@ end
 
 # Plain arithmetic on scalars is evaluated once, otherwise Broadcast.flatten allocates for every element.
 # Only arithmetic: any other function could be impure, like rand(), and it has to stay element by element.
-const ScalarArithmetic = Union{typeof(+), typeof(-), typeof(*), typeof(/), typeof(^)}
+# // too: a Rational literal (1 // 4) was built once per element, gcd included (#31: 4 times the float literal).
+const ScalarArithmetic = Union{typeof(+), typeof(-), typeof(*), typeof(/), typeof(^), typeof(//)}
 function materialize_if_needed(bc::Base.Broadcast.Broadcasted{S, Nothing, <:ScalarArithmetic, <:R}) where {S <: Broadcast.AbstractArrayStyle{0}, R}
     args = map(materialize_if_needed, bc.args)
     bc_mat = Base.Broadcast.Broadcasted(bc.style, bc.f, args)

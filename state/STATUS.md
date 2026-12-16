@@ -1,9 +1,13 @@
 # Status
 
 _What is in flight. Layer 4: volatile, rewritten freely; GitHub issues are the source of truth for tasks, this file is
-the index an agent reads first._ Updated: 2026-12-12
+the index an agent reads first._ Updated: 2026-12-15
 
 ## Current focus
+
+#31 (2026-12-15, branch `rational-scalar-31`, PR): `//` joins `ScalarArithmetic`, so a Rational literal in a mixed
+broadcast (`@. w * exp(-x) / (1 // 4 + x^2)`) is built once instead of once per element: 126 against 29 μs on 2001
+elements, values unchanged. Found by FinancialFFT.jl#111 (its GPU Lewis smile path, `lewis.jl:162-163`).
 
 #28 (2026-12-09, D-010, released in 0.1.13 on 2026-12-12): `materialize_mixture` specialized on `f` and its
 arguments; a mixed broadcast saves 5 allocations and about 1.4 μs of dynamic dispatch. Against 0.1.12 on the benchmark

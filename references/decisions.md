@@ -19,6 +19,7 @@ the reference each entry points to.
   scalar arithmetic is folded once.
 - **Why:** eager mixed sub-expressions took 4x the memory (`a * real(s * y)`), nested scalars 67x (`a / (2 * pi)`).
 - **Consequences:** the promises of `broadcast.md`, pinned by "Nested mixed broadcasts"; rule in `CLAUDE.md`.
+  `//` joined the folded operations in #31 (a Rational literal was built per element).
 - **Status:** active
 
 ## D-003 (2026-11-03, d20937f; 0.1.6) `dot` with broadcasts and a reduction only
