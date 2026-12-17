@@ -41,6 +41,17 @@ Status as of 2026-11-02: the rule described here is on `main`, on top of 0.1.5 (
     summed over broadcast dimensions; scalars: one lazy sum; PatternVectors: one reduction against a
     PatternVector whose pattern fields are NDuals seeded per field, so `getindex_pattern` supplies the pattern
     Jacobian for any pattern. Broadcasts and reductions only: CPU and GPU share the code.
+  - Forward mode (`frule!!`, 2026-12-17, #33): Mooncake's own forward mode on a CUDA broadcast threads partials
+    through GPU arrays and float scalars only, so a PatternVector argument failed there. The rule evaluates `f` once
+    with every differentiable argument seeded as `NDual{T,1}` whose partial is its tangent (`Directional{roles}`,
+    the roles a type parameter): the value and the directional derivative in one fused pass, then two maps
+    (value, partial). A PatternVector's tangent enters as the PatternVector of its field tangents (its elements
+    are its fields). Primitive for the signatures of the reverse rule where `f` also infers to `NDual{T,1}` with
+    all differentiable arguments seeded at once (`mixture_supported(Sig, true)`), and only when a dense argument is
+    not a host `Array`: on the CPU Mooncake's own forward mode stays fused and was 1.2-2.7x faster than the rule.
+  - `pattern_dot` in forward mode (#33): the tangent `pattern_dot(x, ẏ) + pattern_dot(ẋ, y)` (bilinear), same
+    signatures as its reverse rule (`dot_supported`). Without it Mooncake's own forward mode worked on the CPU but
+    refused the PatternVector in the device broadcast of GPUArrays' `mapreduce`.
   - `arg_role` (`@assume_effects :foldable`: constant at compile time, and it sees `tangent_type` methods of
     extensions loaded later, e.g. CuArray in MooncakeCUDAExt) decides both `_is_primitive` and the pullback
     (`cotangent!(Val(role), ...)`). Dispatching on the primal type instead broke ZeroPattern PatternVectors with

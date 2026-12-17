@@ -74,8 +74,13 @@ Mooncake rule has its own reference, `mooncake.md`.
   the same reason. Enzyme 0.13.221 fixed it upstream: the MWE passes even on 7139448 (the inline throw), Julia 1.12.7
   and 1.13.4, plain `Reverse` (commented on #4053 on 2026-11-19, left open for the maintainers); the out-of-line throw
   stays as good practice.
-- CUDA: Enzyme failed on the MX150 even for dense `CuArray`s (kernel image load, CUDA error 801); with a
-  `PatternVector` argument it fails earlier (`MixedDuplicated` MethodError in Enzyme's CUDA broadcast rule).
+- CUDA (MX150, Enzyme 0.13.224, CUDA 6.6.0, 2026-12-17; matrix and causes in #33): the failures are Enzyme's, the
+  same without any PatternVector. Reverse: a float constant in a broadcast over a differentiated `CuArray` raises
+  `CallingConventionMismatchError` (EnzymeAD/Enzyme.jl#3451, #3875: the `Broadcasted` holds `Duplicated` roots and a
+  constant float field); with a `Rational` constant (`1 // 4`, integer fields) it works, PatternVector or not. A
+  constant `CuArray` next to differentiated pattern parameters asks for runtime activity, as on the CPU. Forward:
+  `AssertionError: num_inline_roots` (EnzymeAD/Enzyme.jl#4094). The earlier CUDA error 801 and the system-scope atomics
+  of this GPU (EnzymeAD/Enzyme.jl#4145, closed 2026-12-13) no longer show up.
 - A possible follow-up is an EnzymeRule for `materialize_mixture` reusing the NDual approach of `MooncakeExt`
   (`mooncake.md`, "Enzyme").
 
