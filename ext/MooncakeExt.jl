@@ -67,7 +67,13 @@ end
 # every differentiable argument seeded as an NDual whose partial is its tangent: the value and the directional
 # derivative Σ_k ∂f/∂x_k ẋ_k together. The tangent of a PatternVector, whose elements are its pattern fields, is the
 # PatternVector of the field tangents (same n and pattern type), so it broadcasts as the elementwise tangent.
-Mooncake._is_primitive(::Type{DefaultCtx}, ::Type{<:ForwardMode}, ::Type{Sig}) where {Sig <: Tuple{typeof(materialize_mixture), Vararg}} = mixture_supported(Sig, true)
+# Device arrays only: on host Arrays Mooncake's own forward mode works and stays fused, while the rule materializes the
+# NDuals and splits them, 1.2-2.7x slower on the CPU (2026-12-17, #33).
+function Mooncake._is_primitive(::Type{DefaultCtx}, ::Type{<:ForwardMode}, ::Type{Sig}) where {Sig <: Tuple{typeof(materialize_mixture), Vararg}}
+    mixture_supported(Sig, true) || return false
+    _, _, _, Xs... = fieldtypes(Sig)
+    return any(X -> X <: AbstractArray && !(X <: Array) && arg_role(X) === :dense, Xs)
+end
 
 function Mooncake.frule!!(::Dual{typeof(materialize_mixture)}, style::Dual, f::Dual, args::Vararg{Dual, M}) where {M}
     s, fn, xs = primal(style), primal(f), map(primal, args)

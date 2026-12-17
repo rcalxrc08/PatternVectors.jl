@@ -217,10 +217,9 @@ import DifferentiationInterface as DI
     pvT = typeof(PatternVector(10, PaddedEvenOddPattern(1.0, 2.0, 3.0, 4.0)))
     is_fwd(sig) = Mooncake.is_primitive(Mooncake.DefaultCtx, Mooncake.ForwardMode, sig, Base.get_world_counter())
     mulstrict(u::Float64, v::Float64) = u * v
-    @test is_fwd(Tuple{typeof(mm), DS, typeof(*), pvT, Vector{Float64}})
-    @test is_fwd(Tuple{typeof(mm), DS, typeof(Base.literal_pow), Base.RefValue{typeof(^)}, pvT, Base.RefValue{Val{2}}})
+    # host Arrays keep Mooncake's own forward mode (faster there): the rule is for device arrays (cuda_tests.jl)
+    @test !is_fwd(Tuple{typeof(mm), DS, typeof(*), pvT, Vector{Float64}})
     @test !is_fwd(Tuple{typeof(mm), DS, typeof(mulstrict), pvT, Vector{Float64}})
-    @test !is_fwd(Tuple{typeof(mm), DS, typeof(*), pvT, Vector{Float32}})
     h(u, v, w) = sin(u + v) * w + u^2 / 3
     pv(n, a, b, c, d) = PatternVector(n, PaddedEvenOddPattern(a, b, c, d))
     simpson(n) = PatternVector(n, PaddedEvenOddPattern(Int8(1), Int8(4), Int8(2), Int8(1)))

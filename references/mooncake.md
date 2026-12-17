@@ -47,7 +47,8 @@ Status as of 2026-11-02: the rule described here is on `main`, on top of 0.1.5 (
     the roles a type parameter): the value and the directional derivative in one fused pass, then two maps
     (value, partial). A PatternVector's tangent enters as the PatternVector of its field tangents (its elements
     are its fields). Primitive for the signatures of the reverse rule where `f` also infers to `NDual{T,1}` with
-    all differentiable arguments seeded at once (`mixture_supported(Sig, true)`).
+    all differentiable arguments seeded at once (`mixture_supported(Sig, true)`), and only when a dense argument is
+    not a host `Array`: on the CPU Mooncake's own forward mode stays fused and was 1.2-2.7x faster than the rule.
   - `pattern_dot` in forward mode (#33): the tangent `pattern_dot(x, ẏ) + pattern_dot(ẋ, y)` (bilinear), same
     signatures as its reverse rule (`dot_supported`). Without it Mooncake's own forward mode worked on the CPU but
     refused the PatternVector in the device broadcast of GPUArrays' `mapreduce`.

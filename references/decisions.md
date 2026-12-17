@@ -119,6 +119,7 @@ were set at the same time.
 - **Why:** Mooncake's own forward mode on a CUDA broadcast threads its partials through GPU arrays and float scalars
   only, so a PatternVector argument failed there (`ArgumentError: broadcasting over CuArray does not support a
   differentiable argument`); with the rule the #33 matrix passes on CPU and CUDA.
-- **Consequences:** `mooncake.md` describes the rule. `pattern_dot` gets a forward rule too (bilinear: two
+- **Consequences:** only with a device array among the arguments: on host `Array`s Mooncake's own forward mode works
+  and was 1.2-2.7x faster (the rule materializes the NDuals and splits them). `mooncake.md` describes the rule. `pattern_dot` gets a forward rule too (bilinear: two
   `pattern_dot`s): Mooncake's own forward derivative works on the CPU but refused the PatternVector on the device.
 - **Status:** active
