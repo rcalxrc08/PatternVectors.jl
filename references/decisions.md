@@ -109,3 +109,16 @@ the reference each entry points to.
 The docs set `canonical` to https://rcalxrc08.github.io/PatternVectors.jl/, so the versioned and unversioned copies of a page count as one for search
 engines, and `CITATION.cff` gives GitHub and Zenodo the citation metadata; the GitHub description, homepage and topics
 were set at the same time.
+
+## D-011 (2026-12-17, #33) Mooncake forward mode of the mixed broadcasts: one rule, all arguments seeded at once
+
+- **Decision:** `materialize_mixture` is a Mooncake primitive in forward mode too (`frule!!` in `ext/MooncakeExt.jl`):
+  `f` evaluated once with every differentiable argument seeded as an `NDual{T,1}` whose partial is its tangent, a
+  PatternVector's tangent entering as the PatternVector of its field tangents. Same signatures as the reverse rule
+  (`mixture_supported`), plus `f` inferring to `NDual{T,1}` with all differentiable arguments seeded together.
+- **Why:** Mooncake's own forward mode on a CUDA broadcast threads its partials through GPU arrays and float scalars
+  only, so a PatternVector argument failed there (`ArgumentError: broadcasting over CuArray does not support a
+  differentiable argument`); with the rule the #33 matrix passes on CPU and CUDA.
+- **Consequences:** `mooncake.md` describes the rule. `pattern_dot` gets a forward rule too (bilinear: two
+  `pattern_dot`s): Mooncake's own forward derivative works on the CPU but refused the PatternVector on the device.
+- **Status:** active

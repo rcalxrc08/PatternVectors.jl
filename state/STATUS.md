@@ -1,9 +1,16 @@
 # Status
 
 _What is in flight. Layer 4: volatile, rewritten freely; GitHub issues are the source of truth for tasks, this file is
-the index an agent reads first._ Updated: 2026-12-15
+the index an agent reads first._ Updated: 2026-12-17
 
 ## Current focus
+
+#33 (2026-12-17, branch `mooncake-frule-33`): AD backends on PatternVectors gradients, CPU and CUDA. Every backend
+works on the CPU; on CUDA the failures are upstream (Enzyme.jl #3451/#3875 reverse with a float constant, #4094
+forward; ForwardDiff.jl#759 for a `CuArray` input; ReverseDiff.jl#44) except Mooncake forward mode with a
+PatternVector in a device broadcast, fixed on the branch by a forward rule of `materialize_mixture` (D-011): the
+matrix passes on CPU and CUDA, the Mooncake tests 96/96. `dot` in forward mode failed on the device too: a forward rule on `pattern_dot`
+(bilinear).
 
 #31 (2026-12-15, PR #32, released in 0.1.14 on 2026-12-16): `//` joins `ScalarArithmetic`, so a Rational literal in a mixed
 broadcast (`@. w * exp(-x) / (1 // 4 + x^2)`) is built once instead of once per element: 126 against 29 μs on 2001

@@ -179,3 +179,22 @@ end
     # the cotangent of sum is a PatternVector, and the pullback of a * x computes dot(Ȳ, x)
     @test Zygote.gradient(a -> sum(a * x), 2.0)[1] ≈ sum(collect(x))
 end
+
+# Mooncake forward mode on the device (#33): the forward rule of the mixed broadcasts (a PatternVector in a CUDA
+# broadcast failed in Mooncake's own forward mode), and dot, which has a reverse rule only. Directions through
+# DifferentiationInterface, against the host.
+import DifferentiationInterface as DI
+@testset "Mooncake forward mode CUDA (#33)" begin
+    using LinearAlgebra
+    pv(n, a, b, c, d) = PatternVector(n, PaddedEvenOddPattern(a, b, c, d))
+    w = PatternVector(1001, InitialValuePattern(Int8(1), Int8(2)))
+    x = rand(Float32, 1001)
+    p = Float32[0.2, 2.0, -8.2, 0.5]
+    cases = ((θ, x) -> sum(pv(length(x), θ[1], θ[2], θ[3], θ[4]) .* x), (θ, x) -> sum(sin.(pv(length(x), θ[1], θ[2], θ[3], θ[4])) .* exp.(x)), (θ, x) -> dot(pv(length(x), θ[1], θ[2], θ[3], θ[4]), x), (θ, x) -> dot(x, PatternVector(length(x), EvenOddPattern(θ[1], θ[2]))) * θ[3])
+    for f in cases
+        @test DI.gradient(f, DI.AutoMooncakeForward(), p, DI.Constant(cu(x))) ≈ DI.gradient(f, DI.AutoMooncakeForward(), p, DI.Constant(x)) rtol = 1.0f-4
+    end
+    # in the device data, a PatternVector constant in the broadcast
+    g(x, w) = sum(@. w * x / (0.25f0 + x^2))
+    @test Array(DI.gradient(g, DI.AutoMooncakeForward(), cu(x), DI.Constant(w))) ≈ DI.gradient(g, DI.AutoMooncakeForward(), x, DI.Constant(w)) rtol = 1.0f-4
+end

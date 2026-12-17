@@ -206,3 +206,39 @@ end
         @test mooncake_gradient(f, x)[1] ≈ mooncake_gradient(f_ref, x)[1] rtol = 1e-13
     end
 end
+
+# The forward rule of the mixed broadcasts (#33): one fused pass with every differentiable argument seeded by its
+# tangent. Against Zygote through DifferentiationInterface (a forward gradient is one direction per input), on the cases of
+# the reverse rule, and the primitive declared for the same signatures (all arguments seeded at once).
+import DifferentiationInterface as DI
+@testset "Mooncake forward rule of the mixed broadcasts (#33)" begin
+    mm = PatternVectors.materialize_mixture
+    DS = Base.Broadcast.DefaultArrayStyle{1}
+    pvT = typeof(PatternVector(10, PaddedEvenOddPattern(1.0, 2.0, 3.0, 4.0)))
+    is_fwd(sig) = Mooncake.is_primitive(Mooncake.DefaultCtx, Mooncake.ForwardMode, sig, Base.get_world_counter())
+    mulstrict(u::Float64, v::Float64) = u * v
+    @test is_fwd(Tuple{typeof(mm), DS, typeof(*), pvT, Vector{Float64}})
+    @test is_fwd(Tuple{typeof(mm), DS, typeof(Base.literal_pow), Base.RefValue{typeof(^)}, pvT, Base.RefValue{Val{2}}})
+    @test !is_fwd(Tuple{typeof(mm), DS, typeof(mulstrict), pvT, Vector{Float64}})
+    @test !is_fwd(Tuple{typeof(mm), DS, typeof(*), pvT, Vector{Float32}})
+    h(u, v, w) = sin(u + v) * w + u^2 / 3
+    pv(n, a, b, c, d) = PatternVector(n, PaddedEvenOddPattern(a, b, c, d))
+    simpson(n) = PatternVector(n, PaddedEvenOddPattern(Int8(1), Int8(4), Int8(2), Int8(1)))
+    unpack(p) = (p[1], p[2], p[3], p[4], p[5], reshape(p[6:14], 9), reshape(p[15:end], 9, 4))
+    cases = (
+        p -> ((a, b, c, d, s, x, X) = unpack(p); sum(pv(length(x), a, b, c, d) .* x)),
+        p -> ((a, b, c, d, s, x, X) = unpack(p); sum(h.(pv(length(x), a, b, c, d), x, s))),
+        p -> ((a, b, c, d, s, x, X) = unpack(p); p1 = PatternVector(length(x), EvenOddPattern(a, b)); p2 = PatternVector(length(x), FillPattern(d)); sum(@. exp(p1 * c) * sin(x)^2 + x * p2)),
+        p -> ((a, b, c, d, s, x, X) = unpack(p); sum(X .* pv(size(X, 1), a, b, c, d) .+ s)),
+        p -> ((a, b, c, d, s, x, X) = unpack(p); sum(PatternVector(1, FillPattern(a)) .* x)),
+        p -> ((a, b, c, d, s, x, X) = unpack(p); s / 3 * sum(simpson(length(x)) .* x)),
+        p -> ((a, b, c, d, s, x, X) = unpack(p); sum(PatternVector(length(x), ZeroPattern(a)) .* x .+ PatternVector(length(x), FillPattern(b)) .* x)),
+        # dot reaches pattern_dot, which has a reverse rule only: Mooncake's own forward mode differentiates it
+        p -> ((a, b, c, d, s, x, X) = unpack(p); LinearAlgebra.dot(pv(length(x), a, b, c, d), x)),
+        p -> ((a, b, c, d, s, x, X) = unpack(p); LinearAlgebra.dot(x, simpson(length(x))) * s)
+    )
+    p = vcat([0.3, -1.2, 0.7, 2.1, 0.4], rand(9), rand(36))
+    for f in cases
+        @test DI.gradient(f, DI.AutoMooncakeForward(), p) ≈ DI.gradient(f, DI.AutoZygote(), p) rtol = 1e-12
+    end
+end
