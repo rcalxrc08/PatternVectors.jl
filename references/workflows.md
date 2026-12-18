@@ -22,7 +22,7 @@ julia -e 'using JuliaFormatter; format(".")'            # uses .JuliaFormatter.t
 
 ## CI
 
-`CI.yml`: Julia 1.11 and 1.12, ubuntu, with coverage (Codecov). `Benchmark.yml`: the suite on 1.12, results as an
+`CI.yml`: Julia `lts` (1.10, the lowest supported) and `1` (the latest release), ubuntu, with coverage (Codecov). `Benchmark.yml`: the suite on 1.12, results as an
 artifact and job summary. `DeployPage.yml`: the docs through the Pages artifact (no `gh-pages` branch, #14).
 `CompatHelper.yml`. The default branch is `main`.
 

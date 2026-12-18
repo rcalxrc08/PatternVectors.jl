@@ -18,5 +18,5 @@ _What each test file checks, reference values, local versus CI._ (Layer 3 refere
 - Mooncake's `TestUtils.test_rule` (reverse mode, `unsafe_perturb = true`) passes on the rule for the tested cases
   (checked by hand, not in the suite).
 - Locally on Julia 1.13, `test_Enzyme.jl` aborted at line 37 even on Enzyme 0.13.218 (`handleKnownCallDerivatives`), not
-  on CI (1.11, 1.12).
+  on CI (the LTS and the latest release).
 - Allocations: `@allocated` on a function called once before, inside a function.

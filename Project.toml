@@ -1,7 +1,7 @@
 name = "PatternVectors"
 uuid = "92638b5e-77be-42fd-8598-99573a47aaa0"
 authors = ["Nicola <nicola.scaramuzzino@yandex.com> and contributors"]
-version = "0.1.14"
+version = "0.1.15"
 
 [deps]
 ChainRulesCore = "d360d2e6-b24c-11e9-a2a3-2a2ae2dbcce4"
@@ -25,7 +25,7 @@ LinearAlgebra = "1"
 Mooncake = "0.5"
 Reactant = "0.2.309"
 ReverseDiff = "1"
-julia = "1.9, 1.10, 1.11, 1.12"
+julia = "1.10"
 
 [extras]
 Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
