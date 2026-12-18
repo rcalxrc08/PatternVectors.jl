@@ -25,7 +25,7 @@ and on the GPU.
 
 ## Success criteria
 
-- `test/runtests.jl` (memory bounds of nested broadcasts included) and the AD test files pass on CI (1.11, 1.12).
+- `test/runtests.jl` (memory bounds of nested broadcasts included) and the AD test files pass on CI (the LTS, 1.10, and the latest release).
 - The `docs/src/performance.md` table: PatternVector at least as fast as dense on every row.
 
 ## Non-goals
