@@ -71,6 +71,20 @@ At n = 10^6, broadcasting constants:
 | `a .* b`, `exp.(a)`, `a .* b .+ c` | a `Fill`, O(1) | a `PatternVector`, O(1) |
 | `muladd.(a, b, c)`, `muladd.(a, 2, 1)`, `ifelse.(a .> 0, a, b)` | an `Array`: 2.1 ms, 7.6 MB | a `PatternVector`: 20 ns, no allocation |
 
+## Mooncake
+
+Reverse mode uses the rule of the extension for broadcasts that mix `PatternVector`s with arrays, on the CPU and on CUDA.
+
+Forward mode (`AutoMooncakeForward`) differs by device:
+- **On CUDA arrays** the same broadcasts and `dot` have forward rules. A `PatternVector` is evaluated from its few pattern
+  values and their tangents, never materialized as a dense array.
+- **On the CPU** there are no such rules, and Mooncake derives the forward pass from the Julia code. We measured this to
+  be as fast as the rules or faster: a rule that writes values and tangents in one pass was up to 2.7 times slower on
+  CPU arrays, and no faster on CUDA ([#34](https://github.com/rcalxrc08/PatternVectors.jl/issues/34)).
+
+Which backend works on which device, and the upstream issues behind the gaps, is tracked in [#33](https://github.com/rcalxrc08/PatternVectors.jl/issues/33). See the
+[Mooncake documentation](https://chalk-lab.github.io/Mooncake.jl/stable/) for its forward and reverse modes.
+
 ## Enzyme
 
 A `PatternVector` is an immutable struct: pass it as `Active` (a `Duplicated` shadow stays zero), and pass constant
