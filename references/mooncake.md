@@ -194,6 +194,11 @@ Enzyme 0.13 differentiates PatternVector structurally, like Mooncake without its
 
 ## Other open points
 
+- chalk-lab/Mooncake.jl#1375 (open, 2026-12-19): Mooncake's reverse mode goes through a broadcast over CPU arrays one
+  element at a time, 3-26x slower than Zygote; the fix proposed upstream extends its whole-broadcast path from `CuArray`
+  to `DenseArray`. Mixed broadcasts are not affected: the rule here is a whole-broadcast rule on every array type.
+  When the fix is released, time this rule against Mooncake's own on host arrays (as #33 did in forward mode); the
+  rule stays for PatternVector arguments, which Mooncake's path would not cover.
 - `rrule(::typeof(sum), x::AbstractArray{T,1})` in `src/03_rrules/rrules.jl` is type piracy (applies to every vector
   under Zygote); restricting it to `PatternVector` would be safer.
 - `Project.toml` allows `Mooncake = "0.5"`, but `Mooncake.Nfwd` (used by the extension) exists only since
