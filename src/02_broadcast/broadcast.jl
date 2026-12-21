@@ -141,7 +141,7 @@ end
 function Base.materialize(bc::Base.Broadcast.Broadcasted{PatternMixtureArrayStyle{N, T}, Nothing, <:F, <:R}) where {N, T, F, R}
     # map (not broadcast) over the argument tuple: it stays inferable for nested broadcasts
     mat_args = map(materialize_if_needed, bc.args)
-    bc_flat = Broadcast.flatten(Base.Broadcast.Broadcasted(get_style(bc.style), bc.f, mat_args))
+    bc_flat = flatten_broadcast(Base.Broadcast.Broadcasted(get_style(bc.style), bc.f, mat_args))
     return materialize_mixture(bc_flat.style, bc_flat.f, map(mixture_arg, bc_flat.args)...)
 end
 
