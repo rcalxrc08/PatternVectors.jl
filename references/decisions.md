@@ -123,3 +123,15 @@ were set at the same time.
   and was 1.2-2.7x faster (the rule materializes the NDuals and splits them). `mooncake.md` describes the rule. `pattern_dot` gets a forward rule too (bilinear: two
   `pattern_dot`s): Mooncake's own forward derivative works on the CPU but refused the PatternVector on the device.
 - **Status:** active
+
+## D-012 (2026-12-22, #39, FinancialFFT.jl#137) On Julia 1.10, the `Broadcast.flatten` of Julia 1.11
+
+- **Decision:** `flatten_broadcast` is Base's `Broadcast.flatten` from Julia 1.11 on, and the same construction written here
+  (`src/02_broadcast/flatten.jl`) on 1.10.
+- **Why:** 1.10 does not infer the flat function of a nested broadcast such as `w ./ (1 .+ x .^ 2)`: the result was an
+  `AbstractVector`, every element a dynamic call, `mixture_supported` false for the Mooncake rule (152 MB for a gradient on
+  10^4 elements) and Enzyme stopped at the call. JuliaLang/julia#43322 rewrote it for 1.11. Measured on 1.10.13 with
+  FinancialFFT.jl, Heston, 13 strikes: `LewisMethod(600, 20000)` 57 -> 3.3 ms (590048 -> 26 allocations), `LewisMethod(1e-8)`
+  3.1 -> 0.24 ms, `CarrMadanLewisMethod(600, 14)` 58 -> 4.8 ms.
+- **Consequences:** nothing changes from 1.11 on. The file goes with the support of Julia 1.10.
+- **Status:** active

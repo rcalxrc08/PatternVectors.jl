@@ -1,9 +1,13 @@
 # Status
 
 _What is in flight. Layer 4: volatile, rewritten freely; GitHub issues are the source of truth for tasks, this file is
-the index an agent reads first._ Updated: 2026-12-17
+the index an agent reads first._ Updated: 2026-12-22
 
 ## Current focus
+
+#39 (2026-12-22, branch `flatten-1.10`, D-012): on Julia 1.10 the flat function of a nested mixed broadcast was not inferred;
+`flatten_broadcast` is the Julia 1.11 construction there. FinancialFFT.jl#137 (Lewis, Carr-Madan-Lewis and the COS density
+on 1.10, up to 14x faster) waits for the release.
 
 #33 (2026-12-17, branch `mooncake-frule-33`): AD backends on PatternVectors gradients, CPU and CUDA. Every backend
 works on the CPU; on CUDA the failures are upstream (Enzyme.jl #3451/#3875 reverse with a float constant, #4094

@@ -8,6 +8,7 @@ on the dense array's device.
 | Load | Why |
 |:--|:--|
 | `broadcast.jl` | `ArrayStylePatternVector{P}`, `PatternMixtureArrayStyle{N, T}`, `materialize_pattern` calls, `materialize_if_needed`, `materialize_mixture`, `mixture_arg`, `get_style`, `similar` |
+| `flatten.jl` | `flatten_broadcast`: Base's `Broadcast.flatten`, and its Julia 1.11 version for 1.10 (D-012) |
 | `references/broadcast.md` | the promises of `materialize_if_needed` and what breaks them |
 | `references/mooncake.md` | `materialize_mixture` is the hook of the Mooncake rule |
 

@@ -149,9 +149,8 @@ end
         return @allocated Mooncake.value_and_gradient!!(rule, long_expression, 0.3, 0.7, x)
     end
     x = rand(10^4)
-    # Julia 1.10 cannot infer the return type of Broadcast.flatten's nested closures for this expression (Any), so
-    # mixture_supported is false and Mooncake derives the broadcast per element (152 MB; gradients still right, #39)
-    @test allocated_after_compilation(Mooncake.build_rrule(long_expression, 0.3, 0.7, x), x) < 8 * sizeof(x) broken = VERSION < v"1.11"
+    # the rule applies only where the flat function is inferred: on Julia 1.10 that takes flatten_broadcast (152 MB before, #39)
+    @test allocated_after_compilation(Mooncake.build_rrule(long_expression, 0.3, 0.7, x), x) < 8 * sizeof(x)
 end
 
 # dot of a PatternVector and a dense array: a rule on pattern_dot (the cotangent of the dense array x .* Δ, of the
