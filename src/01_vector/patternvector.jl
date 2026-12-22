@@ -52,6 +52,10 @@ Base.showarg(io::IO, A::PatternVector, _) = print(io, typeof(A))
 # Returns the size (length) of the PatternVector.
 Base.size(A::PatternVector) = (A.n,)
 
+# An element is computed from its integer index. ReverseDiff tracks IndexLinear arrays only: without this a broadcast of a
+# tracked scalar and a PatternVector, whose values are a PatternVector, failed.
+Base.IndexStyle(::Type{<:PatternVector}) = IndexLinear()
+
 # Allows colon indexing to return the vector itself.
 Base.getindex(x::PatternVector, ::Colon) = x
 

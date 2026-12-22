@@ -19,8 +19,9 @@ end
     @test tracked_vector .* av isa ReverseDiff.TrackedVector
     @test (@. exp(tracked_scalar * av) + av) isa ReverseDiff.TrackedVector
     @test av .* ones(11, 2) .* tracked_scalar isa ReverseDiff.TrackedMatrix
-    # the values of this broadcast are a PatternVector, and ReverseDiff tracks IndexLinear arrays only
-    @test_broken tracked_scalar .* av isa ReverseDiff.TrackedVector
+    # nothing dense: the values of the broadcast are a PatternVector, which ReverseDiff tracks as an IndexLinear array
+    @test tracked_scalar .* av isa ReverseDiff.TrackedVector
+    @test av .* tracked_scalar isa ReverseDiff.TrackedVector
 end
 
 @testset "ReverseDiff gradients" begin
@@ -33,6 +34,8 @@ end
         (pv, y) -> sum(pv .* sin.(y)),
         # tracked scalar
         (pv, y) -> sum(@. exp(pv * y[1]) + pv),
+        (pv, y) -> sum(pv .* y[1]),
+        (pv, y) -> sum(abs2, y[1] .* pv) * y[2],
         # PatternVector, dense array and tracked array in the same broadcast
         (pv, y) -> sum(pv .* ones(N) .* y .^ 2),
         # complex result: ReverseDiff falls back to copying the untracked Broadcasted

@@ -89,3 +89,5 @@ Mooncake rule has its own reference, `mooncake.md`.
 Since ReverseDiff 1.18 `TrackedStyle` is an `AbstractArrayStyle`, and both packages claim precedence over every
 `AbstractArrayStyle`: both argument orders defer to the ReverseDiff rule, which then broadcasts over the values.
 `dot` with a `TrackedArray` is recorded as ReverseDiff does.
+With a tracked scalar and nothing dense (`sum(pv .* y[1])`) the values are a `PatternVector`, which ReverseDiff tracks
+only if it is `IndexLinear`: hence its `IndexStyle` (`src/01_vector/patternvector.jl`).
