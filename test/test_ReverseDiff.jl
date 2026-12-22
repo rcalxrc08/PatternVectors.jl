@@ -5,19 +5,22 @@ using PatternVectors, Test, ReverseDiff
     av = PatternVector(N, EvenOddPattern(1.0, -2.0))
     x = collect(1.0:N)
     bc = Broadcast.instantiate(Broadcast.broadcasted(*, av, x))
-    @test bc isa Broadcast.Broadcasted{<:PatternVectors.PatternMixtureArrayStyle}
     res = copy(bc)
     @test res isa Vector{Float64}
     @test res == collect(av) .* x
 end
 
+# The tracked style wins over the PatternVector ones, in any argument order: the result is a TrackedArray
 @testset "ReverseDiff broadcast style" begin
     av = PatternVector(11, EvenOddPattern(1.0, -2.0))
     tracked_vector = ReverseDiff.track(ones(11))
     tracked_scalar = ReverseDiff.track(1.0)
-    @test Broadcast.combine_styles(av, tracked_vector) isa ReverseDiff.TrackedStyle{1}
-    @test Broadcast.combine_styles(tracked_scalar, av) isa ReverseDiff.TrackedStyle{1}
-    @test Broadcast.combine_styles(av, ones(11, 2), tracked_scalar) isa ReverseDiff.TrackedStyle{2}
+    @test av .* tracked_vector isa ReverseDiff.TrackedVector
+    @test tracked_vector .* av isa ReverseDiff.TrackedVector
+    @test (@. exp(tracked_scalar * av) + av) isa ReverseDiff.TrackedVector
+    @test av .* ones(11, 2) .* tracked_scalar isa ReverseDiff.TrackedMatrix
+    # the values of this broadcast are a PatternVector, and ReverseDiff tracks IndexLinear arrays only
+    @test_broken tracked_scalar .* av isa ReverseDiff.TrackedVector
 end
 
 @testset "ReverseDiff gradients" begin

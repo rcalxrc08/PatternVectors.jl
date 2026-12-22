@@ -135,3 +135,14 @@ were set at the same time.
   3.1 -> 0.24 ms, `CarrMadanLewisMethod(600, 14)` 58 -> 4.8 ms.
 - **Consequences:** nothing changes from 1.11 on. The file goes with the support of Julia 1.10.
 - **Status:** active
+
+## D-013 (2026-12-22, #40) Tests through the public API only
+
+- **Decision:** the tests call the exported names, the documented pattern interface, and the public functions of Base and
+  of the AD packages on them; no internal function and no `Base.get_extension`.
+- **Why:** a test of an internal colours its lines, so code that no public call reaches looks covered. It can also hide a
+  failure: `combine_styles` with a tracked scalar gave the right style, while the broadcast itself failed
+  (`state/STATUS.md`, known issues).
+- **Consequences:** `testing.md` lists the uncovered lines and why each stays; any other one is dead code, to delete. The
+  audit found none.
+- **Status:** active

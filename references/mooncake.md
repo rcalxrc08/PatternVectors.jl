@@ -80,11 +80,12 @@ Status as of 2026-11-02: the rule described here is on `main`, on top of 0.1.5 (
   pattern-specialized `sum` (Zygote's `unbroadcast` calls the keyword form, which was O(n)).
   `ZeroPattern` got its O(1) `sum`.
 - Tests: `test/runtests.jl` (core, no AD) includes `test/test_Zygote.jl` (Zygote + direct ChainRules rule calls)
-  and `test/test_Mooncake.jl`. Line coverage is 100% with the
-  CI settings (`--inline=yes`). The ChainRules pullbacks of pattern constructors are tested by calling `rrule`
+  and `test/test_Mooncake.jl`, through the public API only; `testing.md` lists the lines left uncovered.
+  The ChainRules pullbacks of pattern constructors are tested by calling `rrule`
   directly: through Zygote they get inlined and coverage does not count them.
-  `test/test_Mooncake.jl` also runs the rule with a custom broadcast style (`GenericArrayStyle`), which exercises
-  the non-default-style (GPU-like) code on CPU, and covers constant Int8 Simpson weights and ZeroPattern
+  `test/test_Mooncake.jl` also runs the rule with a custom broadcast style (`GenericArrayStyle`, brought in by a constant
+  array of the broadcast), which exercises the non-default-style (GPU-like) code on CPU; it counts the calls of the
+  broadcast function to check that the rule applies (one pass per differentiable argument), and covers constant Int8 Simpson weights and ZeroPattern
   PatternVectors in mixed broadcasts. Mooncake's `TestUtils.test_rule` (reverse mode, `unsafe_perturb = true`)
   also passes on the rule for these cases (checked by hand, not in the test suite).
   Benchmark: `test/bench_zygote_mooncake.jl` (kept local, not committed, not run by the tests).

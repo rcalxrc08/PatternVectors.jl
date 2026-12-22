@@ -222,7 +222,8 @@ end
     @test_broken res_std[3] ≈ res_an[3]
     @test_broken res_std[4] ≈ res_an[4]
 end
-# Direct calls of the ChainRules rules: through Zygote their pullbacks get inlined and are not tracked by coverage.
+# The rules through ChainRulesCore's public rrule, with a dense and a PatternVector cotangent (Zygote inlines their
+# pullbacks, and coverage would not count them).
 # All patterns are linear in their fields, so d(Δ ⋅ pv)/d(field_j) = Δ ⋅ (pv(field_j + 1) - pv).
 @testset "ChainRules pullbacks of patterns" begin
     n = 9
@@ -246,7 +247,7 @@ end
     y, z_pb = ChainRulesCore.rrule(ZeroPattern, 1.0)
     @test y == ZeroPattern(1.0)
     @test z_pb(nothing) == (NoTangent(), NoTangent())
-    @test PatternVectors.pattern_to_vector_pullback(ZeroPattern{Float64}, Δ, n) == ZeroPattern(0.0)
+    @test ChainRulesCore.rrule(PatternVector, n, ZeroPattern(1.0))[2](Δ)[3] == ZeroPattern(0.0)
 end
 
 @testset "Keyword sum of PatternVector" begin

@@ -64,19 +64,30 @@ end
     @test all(res .≈ (1.0, 4.0, 4.0, 1.0))
 end
 
+# Which rule differentiates a broadcast, seen from outside in the calls of its function: the reverse rule of the
+# extension evaluates f on every element once in the forward pass and once per differentiable argument in the pullback,
+# there with a dual number in the place of that argument.
+const plain_calls, dual_calls = Ref(0), Ref(0)
+count_call(::Float64) = (plain_calls[] += 1; nothing)
+count_call(_) = (dual_calls[] += 1; nothing)
+counted_product(u, v) = (count_call(v); u * v)
+
+@testset "Mooncake mixed broadcast rule: one pass per differentiable argument" begin
+    n = 50
+    x = rand(n)
+    product(a, b, x) = sum(counted_product.(PatternVector(length(x), EvenOddPattern(a, b)), x))
+    weighted(x) = sum(counted_product.(PatternVector(length(x), PaddedEvenOddPattern(Int8(1), Int8(4), Int8(2), Int8(1))), x)) # constant weights
+    for (f, args, passes) in ((product, (0.3, 0.7, x), 2), (weighted, (x,), 1))
+        rule = Mooncake.build_rrule(f, args...)
+        plain_calls[] = dual_calls[] = 0
+        Mooncake.value_and_gradient!!(rule, f, args...)
+        @test (plain_calls[], dual_calls[]) == (passes * n, n)
+    end
+end
+
 @testset "Mooncake mixed broadcast rule" begin
-    mm = PatternVectors.materialize_mixture
-    DS = Base.Broadcast.DefaultArrayStyle{1}
-    pvT = typeof(PatternVector(10, PaddedEvenOddPattern(1.0, 2.0, 3.0, 4.0)))
-    is_prim(sig) = Mooncake.is_primitive(Mooncake.DefaultCtx, Mooncake.ReverseMode, sig, Base.get_world_counter())
-    mulstrict(u::Float64, v::Float64) = u * v
-    @test is_prim(Tuple{typeof(mm), DS, typeof(*), pvT, Vector{Float64}})
-    @test is_prim(Tuple{typeof(mm), DS, typeof(Base.literal_pow), Base.RefValue{typeof(^)}, pvT, Base.RefValue{Val{2}}})
-    @test !is_prim(Tuple{typeof(mm), DS, typeof(mulstrict), pvT, Vector{Float64}}) # NDual not accepted: derived rule
-    @test !is_prim(Tuple{typeof(mm), DS, typeof(*), pvT, Vector{Float32}})         # mixed precision: derived rule
-    @test !is_prim(Tuple{typeof(mm), DS, typeof(*), pvT, Base.RefValue{Float64}})   # differentiable Ref: derived rule
+    mulstrict(u::Float64, v::Float64) = u * v # accepts no dual number: the rule derived by Mooncake
     simpson(n) = PatternVector(n, PaddedEvenOddPattern(Int8(1), Int8(4), Int8(2), Int8(1))) # constant weights
-    @test is_prim(Tuple{typeof(mm), DS, typeof(*), typeof(simpson(10)), Vector{Float64}})
 
     gen(i, n, a, b, c, d) = ifelse(i == 1, a, ifelse(i == n, d, ifelse(isodd(i), c, b)))
     h(u, v, w) = sin(u + v) * w + u^2 / 3
@@ -86,6 +97,9 @@ end
         ((a, b, c, d, s, x, X) -> sum(pv(length(x), a, b, c, d) .* x), (a, b, c, d, s, x, X) -> sum(dv(length(x), a, b, c, d) .* x)),
         ((a, b, c, d, s, x, X) -> sum(mulstrict.(pv(length(x), a, b, c, d), x)), (a, b, c, d, s, x, X) -> sum(dv(length(x), a, b, c, d) .* x)),
         ((a, b, c, d, s, x, X) -> sum(h.(pv(length(x), a, b, c, d), x, s)), (a, b, c, d, s, x, X) -> sum(h.(dv(length(x), a, b, c, d), x, s))),
+        # a literal power: its Refs are constants of the rule; a Ref of a float is differentiable: derived rule
+        ((a, b, c, d, s, x, X) -> sum((pv(length(x), a, b, c, d) .* x) .^ 2), (a, b, c, d, s, x, X) -> sum((dv(length(x), a, b, c, d) .* x) .^ 2)),
+        ((a, b, c, d, s, x, X) -> sum(pv(length(x), a, b, c, d) .* x .* Ref(s)), (a, b, c, d, s, x, X) -> sum(dv(length(x), a, b, c, d) .* x .* s)),
         ((a, b, c, d, s, x, X) -> (p1 = PatternVector(length(x), EvenOddPattern(a, b)); p2 = PatternVector(length(x), FillPattern(d)); sum(@. exp(p1 * c) * sin(x)^2 + x * p2)),
          (a, b, c, d, s, x, X) -> (r = 1:length(x); sum(@. exp(ifelse(isodd(r), a, b) * c) * sin(x)^2 + x * d))),
         ((a, b, c, d, s, x, X) -> sum(X .* pv(size(X, 1), a, b, c, d) .+ s), (a, b, c, d, s, x, X) -> sum(X .* dv(size(X, 1), a, b, c, d) .+ s)),
@@ -99,46 +113,51 @@ end
     for (f_pv, f_ref) in cases
         @test all(mooncake_gradient(f_pv, args...) .≈ mooncake_gradient(f_ref, args...))
     end
+    # mixed precision: derived rule
+    product(a, b, c, d, x) = sum(pv(length(x), a, b, c, d) .* x)
+    product_ref(a, b, c, d, x) = sum(dv(length(x), a, b, c, d) .* x)
+    args32 = (0.3, -1.2, 0.7, 2.1, rand(Float32, 9))
+    @test all(mooncake_gradient(product, args32...) .≈ mooncake_gradient(product_ref, args32...))
 end
 
-# The reverse pass is made of broadcasts and reductions so that it serves non-Array arrays (e.g. CuArray).
-# A broadcast style other than DefaultArrayStyle over plain Arrays exercises it on CPU through rrule!! itself.
+# The reverse pass is made of broadcasts and reductions so that it serves non-Array arrays (e.g. CuArray). A constant
+# array with its own broadcast style gives that style to the whole mixed broadcast: the rule runs on the CPU in a style
+# other than DefaultArrayStyle, over plain Arrays.
 struct GenericArrayStyle{N} <: Base.Broadcast.AbstractArrayStyle{N} end
+GenericArrayStyle{M}(::Val{N}) where {M, N} = GenericArrayStyle{N}()
 Base.similar(bc::Base.Broadcast.Broadcasted{GenericArrayStyle{N}}, ::Type{T}) where {N, T} = similar(Array{T}, axes(bc))
+struct GenericOnes <: AbstractVector{Int8}
+    n::Int
+end
+Base.size(o::GenericOnes) = (o.n,)
+Base.getindex(::GenericOnes, ::Int) = Int8(1)
+Base.BroadcastStyle(::Type{GenericOnes}) = GenericArrayStyle{1}()
 
 @testset "Mooncake rule with a non-default broadcast style" begin
-    numbers(r::Mooncake.RData) = numbers(r.data)
-    numbers(r::Union{Tuple, NamedTuple}) = reduce(vcat, map(numbers, collect(r)); init = Float64[])
-    numbers(r::Number) = [r]
-    numbers(::Mooncake.NoRData) = Float64[]
-    function run_rule(style, f, xs...)
-        args = map(Mooncake.zero_fcodual, xs)
-        y, pb = Mooncake.rrule!!(Mooncake.zero_fcodual(PatternVectors.materialize_mixture), Mooncake.zero_fcodual(style), Mooncake.zero_fcodual(f), args...)
-        dy = Mooncake.tangent(y)
-        dy .= reshape(range(0.5, 1.5; length = length(dy)), size(dy))
-        return copy(Mooncake.primal(y)), numbers(pb(Mooncake.NoRData())), map(Mooncake.tangent, args)
-    end
-    n = 9
-    pv = PatternVector(n, PaddedEvenOddPattern(0.3, -1.2, 0.7, 2.1))
+    pv(n, a, b, c, d) = PatternVector(n, PaddedEvenOddPattern(a, b, c, d))
+    alternating(n) = PatternVector(n, EvenOddPattern(Int8(1), Int8(-1)))
+    # o: GenericOnes, or the number 1 for the same broadcast in the default style; sin.(…) makes the cotangent not constant
     cases = (
-        (*, (pv, rand(n))),
-        ((u, v, w) -> sin(u) * v + w, (pv, rand(n), 0.4)),
-        (*, (rand(n, 3), pv)),
-        (*, (rand(1, 3), pv)),
-        (Base.literal_pow, (Ref(^), pv, Ref(Val(2)))),
-        (*, (PatternVector(n, EvenOddPattern(Int8(1), Int8(-1))), rand(n))),
-        (+, (PatternVector(n, ZeroPattern(1.0)), rand(n))),
+        (a, b, c, d, s, x, X, o) -> sum(sin.(pv(length(x), a, b, c, d) .* x .* o)),
+        (a, b, c, d, s, x, X, o) -> sum(sin.((sin.(pv(length(x), a, b, c, d)) .* x .+ s) .* o)),
+        (a, b, c, d, s, x, X, o) -> sum(sin.(X .* pv(length(x), a, b, c, d) .* o)),
+        (a, b, c, d, s, x, X, o) -> sum(sin.(X[1:1, :] .* pv(length(x), a, b, c, d) .* o)),
+        (a, b, c, d, s, x, X, o) -> sum(sin.((pv(length(x), a, b, c, d) .* x .* o) .^ 2)),
+        (a, b, c, d, s, x, X, o) -> sum(sin.(alternating(length(x)) .* x .* o)),
+        (a, b, c, d, s, x, X, o) -> sum(sin.((PatternVector(length(x), ZeroPattern(a)) .+ x) .* o)),
     )
-    for (f, xs) in cases
-        N = maximum(x -> x isa AbstractArray ? ndims(x) : 0, xs)
-        y_generic, r_generic, d_generic = run_rule(GenericArrayStyle{N}(), f, xs...)
-        y_default, r_default, d_default = run_rule(Base.Broadcast.DefaultArrayStyle{N}(), f, xs...)
-        @test y_generic ≈ y_default
-        @test r_generic ≈ r_default
-        for (a, b) in zip(d_generic, d_default)
-            a isa Array && @test a ≈ b
-        end
+    n = 9
+    args = (0.3, -1.2, 0.7, 2.1, 0.4, rand(n), rand(n, 3))
+    @test Broadcast.combine_styles(alternating(n), args[6], GenericOnes(n)) isa Broadcast.AbstractArrayStyle{1}
+    for f in cases
+        @test all(mooncake_gradient((xs...) -> f(xs..., GenericOnes(n)), args...) .≈ mooncake_gradient((xs...) -> f(xs..., Int8(1)), args...))
     end
+    # the rule, not the one derived by Mooncake
+    product(a, b, x) = sum(sin.(counted_product.(PatternVector(length(x), EvenOddPattern(a, b)), x) .* GenericOnes(length(x))))
+    rule = Mooncake.build_rrule(product, 0.3, 0.7, args[6])
+    plain_calls[] = dual_calls[] = 0
+    Mooncake.value_and_gradient!!(rule, product, 0.3, 0.7, args[6])
+    @test (plain_calls[], dual_calls[]) == (2n, n)
 end
 
 # A fused expression can be too large to inline in the broadcast kernel on NDuals: the rule must still not box the elements
@@ -153,21 +172,10 @@ end
     @test allocated_after_compilation(Mooncake.build_rrule(long_expression, 0.3, 0.7, x), x) < 8 * sizeof(x)
 end
 
-# dot of a PatternVector and a dense array: a rule on pattern_dot (the cotangent of the dense array x .* Δ, of the
+# dot of a PatternVector and a dense array: a rule of the extension (the cotangent of the dense array x .* Δ, of the
 # pattern values one reduction); other argument types keep the rule derived by Mooncake
 @testset "Mooncake rule for dot" begin
     using LinearAlgebra
-    pd = PatternVectors.pattern_dot
-    is_prim(sig) = Mooncake.is_primitive(Mooncake.DefaultCtx, Mooncake.ReverseMode, sig, Base.get_world_counter())
-    eo, eo32 = PatternVector(9, EvenOddPattern(1.0, 2.0)), PatternVector(9, EvenOddPattern(1.0f0, 2.0f0))
-    simpson = PatternVector(9, PaddedEvenOddPattern(Int8(1), Int8(4), Int8(2), Int8(1)))
-    @test is_prim(Tuple{typeof(pd), typeof(eo), Vector{Float64}})
-    @test is_prim(Tuple{typeof(pd), typeof(simpson), Vector{Float64}})             # constant weights
-    @test !is_prim(Tuple{typeof(pd), typeof(eo32), Vector{Float64}})               # mixed precision: derived rule
-    @test !is_prim(Tuple{typeof(pd), typeof(eo), typeof(view(rand(9, 2), :, 1))}) # not a dense tangent: derived rule
-    @test !is_prim(Tuple{typeof(pd), typeof(PatternVector(9, EvenOddPattern(1.0im, 2.0 + 0.0im))), Vector{ComplexF64}}) # complex
-    @test !is_prim(Tuple{typeof(pd), typeof(eo), typeof(eo)})                      # two PatternVectors
-
     gen(i, n, a, b, c, d) = ifelse(i == 1, a, ifelse(i == n, d, ifelse(isodd(i), c, b)))
     pv(n, a, b, c, d) = PatternVector(n, PaddedEvenOddPattern(a, b, c, d))
     dv(n, a, b, c, d) = gen.(1:n, n, a, b, c, d)
@@ -186,11 +194,24 @@ end
         @test v ≈ v_ref
         @test all(g[2:end] .≈ g_ref[2:end])
     end
-    # the rule itself on a PatternVector argument: the cotangents of the pattern values, reduced in one pass
-    x = rand(9)
-    _, (_, gp, gx) = Mooncake.value_and_gradient!!(Mooncake.build_rrule(pd, eo, x), pd, eo, x)
+    # a PatternVector argument: the cotangents of the pattern values, reduced in one pass
+    eo, x = PatternVector(9, EvenOddPattern(1.0, 2.0)), rand(9)
+    gp, gx = mooncake_gradient(dot, eo, x)
     @test all(values(gp.fields.pattern.fields) .≈ (sum(x[1:2:end]), sum(x[2:2:end])))
     @test gx ≈ collect(eo)
+    # left to the rule derived by Mooncake: mixed precision, a view (its tangent is not a dense array), complex values, two
+    # PatternVectors
+    alternate(n, a, b) = PatternVector(n, EvenOddPattern(a, b))
+    alternate_ref(n, a, b) = ifelse.(isodd.(1:n), a, b)
+    derived_cases = (
+        ((a, x) -> dot(alternate(length(x), a, 2a), x), (a, x) -> dot(alternate_ref(length(x), a, 2a), x), (0.5f0, x)),
+        ((a, X) -> dot(alternate(size(X, 1), a, 2a), view(X, :, 1)), (a, X) -> dot(alternate_ref(size(X, 1), a, 2a), X[:, 1]), (0.5, rand(9, 2))),
+        ((a, z) -> real(dot(alternate(length(z), complex(a), a + 2.0im), z)), (a, z) -> real(sum(conj.(alternate_ref(length(z), complex(a), a + 2.0im)) .* z)), (0.5, rand(ComplexF64, 9))),
+        ((a, b) -> dot(alternate(9, a, b), alternate(9, b, b)), (a, b) -> 5 * a * b + 4 * b^2, (0.5, 0.7)),
+    )
+    for (f, f_ref, args) in derived_cases
+        @test all(mooncake_gradient(f, args...) .≈ mooncake_gradient(f_ref, args...))
+    end
 end
 
 # A float range in a mixed broadcast (#27): the rule Mooncake derived failed on copy(::TwicePrecision), depending on
@@ -208,19 +229,12 @@ end
     end
 end
 
-# The forward rule of the mixed broadcasts (#33): one fused pass with every differentiable argument seeded by its
-# tangent. Against Zygote through DifferentiationInterface (a forward gradient is one direction per input), on the cases of
-# the reverse rule, and the primitive declared for the same signatures (all arguments seeded at once).
+# Forward mode of the mixed broadcasts (#33), against Zygote through DifferentiationInterface (a forward gradient is one
+# direction per input), on the cases of the reverse rule. The forward rule of the extension is for device arrays only
+# (cuda_tests.jl): on host Arrays Mooncake's own forward mode is faster, and stays in use.
 import DifferentiationInterface as DI
-@testset "Mooncake forward rule of the mixed broadcasts (#33)" begin
-    mm = PatternVectors.materialize_mixture
-    DS = Base.Broadcast.DefaultArrayStyle{1}
-    pvT = typeof(PatternVector(10, PaddedEvenOddPattern(1.0, 2.0, 3.0, 4.0)))
-    is_fwd(sig) = Mooncake.is_primitive(Mooncake.DefaultCtx, Mooncake.ForwardMode, sig, Base.get_world_counter())
+@testset "Mooncake forward mode of the mixed broadcasts (#33)" begin
     mulstrict(u::Float64, v::Float64) = u * v
-    # host Arrays keep Mooncake's own forward mode (faster there): the rule is for device arrays (cuda_tests.jl)
-    @test !is_fwd(Tuple{typeof(mm), DS, typeof(*), pvT, Vector{Float64}})
-    @test !is_fwd(Tuple{typeof(mm), DS, typeof(mulstrict), pvT, Vector{Float64}})
     h(u, v, w) = sin(u + v) * w + u^2 / 3
     pv(n, a, b, c, d) = PatternVector(n, PaddedEvenOddPattern(a, b, c, d))
     simpson(n) = PatternVector(n, PaddedEvenOddPattern(Int8(1), Int8(4), Int8(2), Int8(1)))
@@ -233,7 +247,7 @@ import DifferentiationInterface as DI
         p -> ((a, b, c, d, s, x, X) = unpack(p); sum(PatternVector(1, FillPattern(a)) .* x)),
         p -> ((a, b, c, d, s, x, X) = unpack(p); s / 3 * sum(simpson(length(x)) .* x)),
         p -> ((a, b, c, d, s, x, X) = unpack(p); sum(PatternVector(length(x), ZeroPattern(a)) .* x .+ PatternVector(length(x), FillPattern(b)) .* x)),
-        # dot reaches pattern_dot, which has a reverse rule only: Mooncake's own forward mode differentiates it
+        # dot: the forward rule of the extension, on the host too
         p -> ((a, b, c, d, s, x, X) = unpack(p); LinearAlgebra.dot(pv(length(x), a, b, c, d), x)),
         p -> ((a, b, c, d, s, x, X) = unpack(p); LinearAlgebra.dot(x, simpson(length(x))) * s)
     )
@@ -241,4 +255,12 @@ import DifferentiationInterface as DI
     for f in cases
         @test DI.gradient(f, DI.AutoMooncakeForward(), p) ≈ DI.gradient(f, DI.AutoZygote(), p) rtol = 1e-12
     end
+    # a function that accepts no dual number (Zygote needs one: its gradient of the plain product is the reference)
+    strict(p) = ((a, b, c, d, s, x, X) = unpack(p); sum(mulstrict.(pv(length(x), a, b, c, d), x)))
+    @test DI.gradient(strict, DI.AutoMooncakeForward(), p) ≈ DI.gradient(first(cases), DI.AutoZygote(), p) rtol = 1e-12
+    # on host Arrays the function of the broadcast gets plain numbers: the rule would call it on dual numbers
+    product(p) = ((a, b, c, d, s, x, X) = unpack(p); sum(counted_product.(pv(length(x), a, b, c, d), x)))
+    plain_calls[] = dual_calls[] = 0
+    DI.pushforward(product, DI.AutoMooncakeForward(), p, (one.(p),))
+    @test plain_calls[] > 0 && dual_calls[] == 0
 end
