@@ -5,9 +5,9 @@ the index an agent reads first._ Updated: 2026-12-22
 
 ## Current focus
 
-#39 (2026-12-22, branch `flatten-1.10`, D-012): on Julia 1.10 the flat function of a nested mixed broadcast was not inferred;
+#39 (2026-12-22, PR #42, released in 0.1.16, D-012): on Julia 1.10 the flat function of a nested mixed broadcast was not inferred;
 `flatten_broadcast` is the Julia 1.11 construction there. FinancialFFT.jl#137 (Lewis, Carr-Madan-Lewis and the COS density
-on 1.10, up to 14x faster) waits for the release.
+on 1.10, up to 17x faster) requires it.
 
 #33 (2026-12-17, branch `mooncake-frule-33`): AD backends on PatternVectors gradients, CPU and CUDA. Every backend
 works on the CPU; on CUDA the failures are upstream (Enzyme.jl #3451/#3875 reverse with a float constant, #4094
