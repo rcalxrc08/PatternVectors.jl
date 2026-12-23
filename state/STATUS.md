@@ -5,6 +5,11 @@ the index an agent reads first._ Updated: 2026-12-22
 
 ## Current focus
 
+#40 (2026-12-22, D-013): the tests go through the public API only; the audit found no dead code, and the uncovered lines
+are listed in `references/testing.md`. It found that ReverseDiff failed on a tracked scalar with a PatternVector and
+nothing dense (`sum(pv .* y[1])`): fixed by `IndexStyle` = `IndexLinear()`. To check: `test/cuda_tests.jl` and
+`test/reactant/runtests.jl` with it.
+
 #39 (2026-12-22, PR #42, released in 0.1.16, D-012): on Julia 1.10 the flat function of a nested mixed broadcast was not inferred;
 `flatten_broadcast` is the Julia 1.11 construction there. FinancialFFT.jl#137 (Lewis, Carr-Madan-Lewis and the COS density
 on 1.10, up to 17x faster) requires it.

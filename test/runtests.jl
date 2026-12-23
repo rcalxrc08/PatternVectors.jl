@@ -33,15 +33,15 @@ function Base.BroadcastStyle(::ArrayStyleZeroDimVector, b::Broadcast.DefaultArra
     return b
 end
 
-const AlternateVector_test{T} = PatternVector{T, PatternVectors.EvenOddPattern{T}};
-const AlternatePaddedVector_test{T} = PatternVector{T, PatternVectors.PaddedEvenOddPattern{T}};
+const AlternateVector_test{T} = PatternVector{T, EvenOddPattern{T}};
+const AlternatePaddedVector_test{T} = PatternVector{T, PaddedEvenOddPattern{T}};
 
 @testset "EvenOddPattern" begin
     @test_throws "length of PatternVector for pattern" PatternVector(1, EvenOddPattern(0, 0))
+    @test length(PatternVector(2, EvenOddPattern(0, 0))) == 2
     N = 11
 
     av = PatternVector(N, EvenOddPattern(-2.0, 3.0))
-    @test PatternVectors.pattern_minimum_size(PatternVectors.EvenOddPattern(0, 0)) == 2
     @test av[1] == -2.0
     @test av[2] == 3.0
     @test av[end] == -2.0
@@ -106,10 +106,10 @@ end
 
 @testset "FillPattern" begin
     @test_throws "length of PatternVector for pattern" PatternVector(0, FillPattern(0))
+    @test length(PatternVector(1, FillPattern(0))) == 1
     N = 11
     val = 10.0
     av = PatternVector(N, FillPattern(val))
-    @test PatternVectors.pattern_minimum_size(FillPattern(0)) == 1
     @test av[1] == val
     @test av[2] == val
     @test av[end] == val
@@ -141,10 +141,10 @@ end
 end
 @testset "ZeroPattern" begin
     @test_throws "length of PatternVector for pattern" PatternVector(0, ZeroPattern(0))
+    @test length(PatternVector(1, ZeroPattern(0))) == 1
     N = 11
     val = 0.0
-    av = PatternVector(N, PatternVectors.ZeroPattern(0.0))
-    @test PatternVectors.pattern_minimum_size(ZeroPattern(0)) == 1
+    av = PatternVector(N, ZeroPattern(0.0))
     @test av[1] == val
     @test av[2] == val
     @test av[end] == val
@@ -177,12 +177,12 @@ end
     @test typeof((PatternVector(N, ZeroPattern(0.0f0)) .+ av).pattern) <: FillPattern
 end
 @testset "InitialValuePattern" begin
-    @test_throws "length of PatternVector for pattern" PatternVector(0, InitialValuePattern(0, 0))
+    @test_throws "length of PatternVector for pattern" PatternVector(1, InitialValuePattern(0, 0))
+    @test length(PatternVector(2, InitialValuePattern(0, 0))) == 2
     N = 11
     val = 0.0
-    av = PatternVector(N, PatternVectors.InitialValuePattern(val, val + 1))
-    av33 = PatternVector(N, PatternVectors.InitialValuePattern(0, 1))
-    @test PatternVectors.pattern_minimum_size(ZeroPattern(0)) == 1
+    av = PatternVector(N, InitialValuePattern(val, val + 1))
+    av33 = PatternVector(N, InitialValuePattern(0, 1))
     @test av[1] == val
     @test av[2] == val + 1
     @test av[end] == val + 1
@@ -216,7 +216,7 @@ end
     @test typeof((av33 .+ av).pattern) <: InitialValuePattern
     @test typeof((PatternVector(N, ZeroPattern(val)) .+ av).pattern) <: InitialValuePattern
 
-    pattern_eo = PatternVectors.EvenOddPattern(0, 0)
+    pattern_eo = EvenOddPattern(0, 0)
     vec2 = PatternVector(N, pattern_eo)
     res = @. vec2 + av
     @test typeof(res.pattern) <: PaddedEvenOddPattern
@@ -225,12 +225,12 @@ end
 end
 
 @testset "FinalValuePattern" begin
-    @test_throws "length of PatternVector for pattern" PatternVector(0, FinalValuePattern(0, 0))
+    @test_throws "length of PatternVector for pattern" PatternVector(1, FinalValuePattern(0, 0))
+    @test length(PatternVector(2, FinalValuePattern(0, 0))) == 2
     N = 11
     val = 0.0
-    av = PatternVector(N, PatternVectors.FinalValuePattern(val, val + 1))
-    av33 = PatternVector(N, PatternVectors.FinalValuePattern(0, 1))
-    @test PatternVectors.pattern_minimum_size(ZeroPattern(0)) == 1
+    av = PatternVector(N, FinalValuePattern(val, val + 1))
+    av33 = PatternVector(N, FinalValuePattern(0, 1))
     @test av[1] == val
     @test av[2] == val
     @test av[end] == val + 1
@@ -266,7 +266,7 @@ end
     @test typeof((PatternVector(N, InitialValuePattern(val, val + 1)) .+ av).pattern) <: PaddedFillPattern
     @test typeof((PatternVector(N, EvenOddPattern(val, val + 1)) .+ av).pattern) <: PaddedEvenOddPattern
 
-    pattern_eo = PatternVectors.EvenOddPattern(0, 0)
+    pattern_eo = EvenOddPattern(0, 0)
     vec2 = PatternVector(N, pattern_eo)
     res = @. vec2 + av
     @test typeof(res.pattern) <: PaddedEvenOddPattern
@@ -275,12 +275,12 @@ end
 end
 
 @testset "PaddedFillPattern" begin
-    @test_throws "length of PatternVector for pattern" PatternVector(0, PaddedFillPattern(0, 0, 0))
+    @test_throws "length of PatternVector for pattern" PatternVector(2, PaddedFillPattern(0, 0, 0))
+    @test length(PatternVector(3, PaddedFillPattern(0, 0, 0))) == 3
     N = 11
     val = 0.0
-    av = PatternVector(N, PatternVectors.PaddedFillPattern(val, val + 1, val + 2))
-    av33 = PatternVector(N, PatternVectors.PaddedFillPattern(0, 1, 2))
-    @test PatternVectors.pattern_minimum_size(ZeroPattern(0)) == 1
+    av = PatternVector(N, PaddedFillPattern(val, val + 1, val + 2))
+    av33 = PatternVector(N, PaddedFillPattern(0, 1, 2))
     @test av[1] == val
     @test av[2] == val + 1
     @test av[end] == val + 2
@@ -317,7 +317,7 @@ end
     @test typeof((PatternVector(N, FinalValuePattern(val, val + 1)) .+ av).pattern) <: PaddedFillPattern
     @test typeof((PatternVector(N, EvenOddPattern(val, val + 1)) .+ av).pattern) <: PaddedEvenOddPattern
 
-    pattern_eo = PatternVectors.EvenOddPattern(0, 0)
+    pattern_eo = EvenOddPattern(0, 0)
     vec2 = PatternVector(N, pattern_eo)
     res = @. vec2 + av
     @test typeof(res.pattern) <: PaddedEvenOddPattern
@@ -328,8 +328,8 @@ end
 @testset "PaddedEvenOddPattern" begin
     N = 11
     av = PatternVector(N, PaddedEvenOddPattern(-2.0, 3.0, 2.0, 4.0))
-    @test PatternVectors.pattern_minimum_size(PaddedEvenOddPattern(0.0, 0.0, 0.0, 0.0)) == 4
-    @test_throws DomainError PatternVector(3, PaddedEvenOddPattern(0.0, 0.0, 0.0, 0.0))
+    @test_throws "length of PatternVector for pattern" PatternVector(3, PaddedEvenOddPattern(0.0, 0.0, 0.0, 0.0))
+    @test length(PatternVector(4, PaddedEvenOddPattern(0.0, 0.0, 0.0, 0.0))) == 4
     @test_throws DomainError av[1:3]
     @test av[1] == -2.0
     @test av[2] == 3.0
@@ -427,10 +427,10 @@ end
     av_c = collect(av)
     #mixture
     av_1 = PatternVector(N, EvenOddPattern(-2.0, 3.0))
-    pattern_zero = PatternVectors.ZeroPattern(0.0)
+    pattern_zero = ZeroPattern(0.0)
     vec_zero = PatternVector(N, pattern_zero)
     @test typeof(av_1 .+ vec_zero) <: AlternateVector_test
-    pattern_ones = PatternVectors.FillPattern(1.0)
+    pattern_ones = FillPattern(1.0)
     vec_one = PatternVector(N, pattern_ones)
     @test typeof(vec_zero .+ vec_one) <: typeof(vec_one)
     @test typeof(vec_one .+ vec_zero) <: typeof(vec_one)
@@ -582,12 +582,23 @@ Base.similar(bc::Broadcast.Broadcasted{Broadcast.ArrayStyle{ArrayStyleVector}}, 
     @test pv .* y == collect(pv) .* collect(y)
     @test y .* pv == collect(y) .* collect(pv)
     @test exp.(pv) .+ 2 .* y ≈ exp.(collect(pv)) .+ 2 .* collect(y)
+    # after a dense array: Base has no style for (dense, ArrayStyle) in this order, only for the opposite one
+    x = collect(0.5:5.5)
+    @test pv .* x .* y isa ArrayStyleVector
+    @test pv .* x .* y == collect(pv) .* x .* collect(y)
 end
 
 include("test_Zygote.jl")
 include("test_Mooncake.jl")
 include("test_ReverseDiff.jl")
 include("test_Enzyme.jl")
+
+# A number that counts the rationals built from it
+const rational_calls = Ref(0)
+struct CountedNumerator <: Number
+    num::Int
+end
+Base.://(x::CountedNumerator, den::Integer) = (rational_calls[] += 1; x.num // den)
 
 @testset "Nested mixed broadcasts" begin
     n = 2^12
@@ -643,8 +654,11 @@ include("test_Enzyme.jl")
         res = @. (2 * counted()) * x * s
         @test calls[] == n
         @test res ≈ 4 .* x .* s_dense
-        # A Rational literal is arithmetic too (#31): built once, not once per element.
-        @test PatternVectors.materialize_if_needed(Broadcast.broadcasted(//, 1, 4)) === 1 // 4
+        # A Rational literal is arithmetic too (#31): built once, not once per element (CountedNumerator counts its //).
+        rational_calls[] = 0
+        one_counted = CountedNumerator(1)
+        @test (@. s * x / (one_counted // 4 + x^2)) == @. s_dense * x / (0.25 + x^2)
+        @test rational_calls[] == 1
         rational(s, x) = @. s * x / (1 // 4 + x^2)
         @test rational(s, x) isa Vector
         @test rational(s, x) == @. s_dense * x / (0.25 + x^2)
@@ -696,8 +710,7 @@ end
     # ambiguities among the methods of this package (those with the methods of other packages depend on what is loaded)
     own(m) = parentmodule(m) === PatternVectors || startswith(string(parentmodule(m)), "ReverseDiffExt")
     @test isempty(filter(pair -> any(m -> m.name == :dot, pair) && all(own, pair), detect_ambiguities(PatternVectors)))
-    # with SparseArrays loaded, the pairs with a sparse vector resolve to the extension's methods (#25)
-    sparse_ext = Base.get_extension(PatternVectors, :SparseArraysExt)
-    @test parentmodule(which(dot, Tuple{PatternVector{Float64, EvenOddPattern{Float64}}, SparseVector{Float64, Int}})) === sparse_ext
-    @test parentmodule(which(dot, Tuple{SparseVector{Float64, Int}, PatternVector{Float64, EvenOddPattern{Float64}}})) === sparse_ext
+    # only the stored entries of a sparse vector are read (#25): a reduction over every index would meet Inf * 0.0, a NaN
+    p_inf, v_odd = PatternVector(6, EvenOddPattern(1.0, Inf)), sparsevec([1, 3], [2.0, 3.0], 6)
+    @test dot(p_inf, v_odd) == dot(v_odd, p_inf) == 5.0
 end

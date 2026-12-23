@@ -6,7 +6,7 @@ The `PatternVector{T, P}` type and the interface every pattern implements.
 
 | Load | Why |
 |:--|:--|
-| `patternvector.jl` | `AbstractPattern{T}`, `PatternVector(n, pattern)` (length check, `@noinline throw_length_error`), `size`, `getindex` (index, `:`, ranges), the `Core.kwcall` forwarding of `sum(x; dims = :)` |
+| `patternvector.jl` | `AbstractPattern{T}`, `PatternVector(n, pattern)` (length check, `@noinline throw_length_error`), `size`, `IndexStyle` (`IndexLinear`, required by ReverseDiff), `getindex` (index, `:`, ranges), the `Core.kwcall` forwarding of `sum(x; dims = :)` |
 | `references/conventions.md` | before adding a method |
 | `references/autodiff.md` | why the length error is out of line (Enzyme#4053) |
 

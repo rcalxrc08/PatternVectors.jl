@@ -12,7 +12,20 @@ _What each test file checks, reference values, local versus CI._ (Layer 3 refere
 | `test/cuda_tests.jl` | Zygote and Mooncake on `CuArray`s (opt-in, needs a GPU) | the CPU result |
 | `test/context.jl` | the context layers follow the code | — |
 
-- Line coverage is 100% with the CI settings (`--inline=yes`).
+- The tests call the public API only (D-013): the exported names, the pattern interface of the README, and the public
+  functions of Base and of the AD packages on them. No `PatternVectors.internal(...)`, no `Base.get_extension`. An internal
+  property is checked by what it changes outside: the calls of a counting function (`counted_product`, `CountedNumerator`),
+  a value (`Inf` where a sparse vector stores nothing), the type of a result, the allocations.
+- So an uncovered line is dead code, or in this list (Julia 1.10 and 1.13, 2026-12-22):
+
+  | Uncovered | Why it stays |
+  |:--|:--|
+  | `ext/MooncakeExt.jl`: `frule!!` of `materialize_mixture`, `Directional`, `elementwise_tangent` of constants, scalars and dense arrays | the forward rule is for device arrays: `cuda_tests.jl`, local |
+  | `ext/MooncakeExt.jl`: the `mixture_arg` overlay, `arg_role`, one or two lines that unpack the arguments of the rules of `pattern_dot` | AD compile time: evaluated or folded while the rule is compiled |
+  | `ext/ReactantExt.jl` | not loaded on CI: `reactant/runtests.jl`, local |
+  | `src/02_broadcast/flatten.jl` | the 1.10 branch: fully covered on 1.10, not compiled from 1.11 on |
+  | `exclude_unknown_style_if_possible` with an `Unknown` style, on 1.10 only | evaluated by inference; `pv .* x .* y` in "Broadcast with an ArrayStyle{A} array" reaches it |
+
 - `cuda_tests.jl` runs in an environment with PatternVectors (dev), CUDA, Zygote, ChainRulesCore, BenchmarkTools,
   Mooncake, Statistics.
 - Mooncake's `TestUtils.test_rule` (reverse mode, `unsafe_perturb = true`) passes on the rule for the tested cases
