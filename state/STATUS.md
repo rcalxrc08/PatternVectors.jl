@@ -1,14 +1,14 @@
 # Status
 
 _What is in flight. Layer 4: volatile, rewritten freely; GitHub issues are the source of truth for tasks, this file is
-the index an agent reads first._ Updated: 2026-12-22
+the index an agent reads first._ Updated: 2026-12-23
 
 ## Current focus
 
-#40 (2026-12-22, D-013): the tests go through the public API only; the audit found no dead code, and the uncovered lines
+#40 (2026-12-22, PR #43, released in 0.1.17, D-013): the tests go through the public API only; the audit found no dead code, and the uncovered lines
 are listed in `references/testing.md`. It found that ReverseDiff failed on a tracked scalar with a PatternVector and
-nothing dense (`sum(pv .* y[1])`): fixed by `IndexStyle` = `IndexLinear()`. To check: `test/cuda_tests.jl` and
-`test/reactant/runtests.jl` with it.
+nothing dense (`sum(pv .* y[1])`): fixed by `IndexStyle` = `IndexLinear()`. Checked on
+2026-12-23: `test/cuda_tests.jl` 85/85 (MX150), `test/reactant/runtests.jl` 75/75, no slowdown.
 
 #39 (2026-12-22, PR #42, released in 0.1.16, D-012): on Julia 1.10 the flat function of a nested mixed broadcast was not inferred;
 `flatten_broadcast` is the Julia 1.11 construction there. FinancialFFT.jl#137 (Lewis, Carr-Madan-Lewis and the COS density
@@ -70,8 +70,7 @@ branch is merged.
 - Mooncake rule: a cap on K (differentiable arguments) in `_is_primitive`, above which the derived rule is faster
   (crossover not measured); deduplicating repeated arguments not implemented (`mooncake.md`).
 - Possible EnzymeRule for `materialize_mixture` reusing the NDual approach (`autodiff.md`).
-- Untracked local files: `src/04_patterns/symmetricpaddedfillpattern.jl`, `test/test_z*.jl`, `test/runbench.jl`,
-  `test/bench_zygote_mooncake.jl`, `etc/logo2.svg`.
+- Untracked local files: `src/04_patterns/symmetricpaddedfillpattern.jl`, `test/bench_zygote_mooncake.jl`, `etc/logo2.svg`.
 
 ## Working notes
 

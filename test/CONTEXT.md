@@ -26,7 +26,7 @@ How the suite is organized, how to run a part of it, what CI runs.
   globals inflate them.
 - Fast loop: `include` the one test file in the project's Kaimon session; before a commit: `run_tests()`; CI on 1.11
   and 1.12.
-- `test_z*.jl`, `runbench.jl`, `bench_zygote_mooncake.jl` are untracked local scratch files, not part of the suite.
+- `bench_zygote_mooncake.jl` is an untracked local scratch file, not part of the suite.
 
 ## Outputs
 
