@@ -40,4 +40,4 @@ Bump `version` in `Project.toml`, push to `main`, wait for CI, then register the
 LocalRegistry.jl is installed (`julia +release`; registry commits are named `New version: PatternVectors vX.Y.Z`, pushed to
 the registry's GitHub remote); then tag `vX.Y.Z` on the registered commit and create the GitHub release (the private
 registry has no TagBot). Of the author's packages only FinancialMonteCarlo and FinancialToolbox are in General;
-FinancialFFT and VibratoMonteCarlo are in `localregistry` too, FinancialCalibrator is not registered.
+FinancialFFT, VibratoMonteCarlo, FinancialClosedForms, FinancialChebyshev and FinancialCalibrator are in `localregistry` too.
