@@ -1,22 +1,27 @@
-# Benchmark suite
+# Benchmarks
 
-The BenchmarkTools suite run by CI (`Benchmark.yml`, Julia 1.12) and by hand.
+The suite that AirspeedVelocity.jl compares on every pull request (D-014), and the script of the table of the README and of the docs.
 
 ## Inputs
 
 | Load | Why |
 |:--|:--|
-| `benchmarks.jl` | the suite: every pattern, several element types (Float16, Float64, irrationals, duals), functions and gradients |
-| `runbenchmarks.jl` | runs the suite, tunes into `tune.json`, writes `results.json` / `results.md` (git-ignored) and the job summary |
+| `benchmarks.jl` | `SUITE`: every pattern against the dense vector, several element types (Float16, Float64, irrationals, duals), functions and gradients (Zygote, Mooncake) |
+| `docs_tables.jl` | prints the table of the README "Performance" and of `docs/src/performance.md`: dense against PatternVector, forward and gradients (Zygote, Mooncake, Enzyme), n = 10^3 and 10^5; the numbers of the figure are copied in `docs/figures.jl` |
+| `Project.toml` | the environment of both |
 | `references/performance.md` | the last measured numbers and how to measure |
 
 ## Process
 
-- CI numbers are for trends only; numbers written down come from an idle machine, one fresh process per variant, or
-  interleaved in one process (`references/performance.md`).
-- A change to a hot path is timed before and after (the old commit in a `git worktree`).
+- **On a pull request** (`.github/workflows/Benchmark.yml`, the same file in every package of the author) AirspeedVelocity runs the suite of the branch
+  on main and on the branch, one process each, and keeps one comment. Against any other version, by hand:
+  `gh workflow run Benchmark.yml --ref <branch> -f base=v0.1.17`, tables in the summary of the job.
+- **A ratio beyond 20%** is measured again before it is believed: a version is one process on a shared runner, and processes differ by up to a third on
+  the same code (rcalxrc08/FinancialFFT.jl#162). Locally `ab_bench.py` of the kaimon-workflow tools runs the same suite, or a part of it, on
+  two versions in alternating fresh processes.
+- On a breaking release keep the previous version in the package's own `[compat]` of `Project.toml` here: AirspeedVelocity installs both versions in it.
+- The dense benchmarks are the control: their ratio should be 1. Numbers written down come from an idle machine.
 
 ## Outputs
 
-`results.md`, uploaded as a CI artifact; an updated table in `references/performance.md` or `docs/src/performance.md`
-when a number changes.
+The comment of the pull request; the table of the README and of `docs/src/performance.md` when a number changes, both together.

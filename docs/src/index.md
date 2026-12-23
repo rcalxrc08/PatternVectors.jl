@@ -73,7 +73,7 @@ Main.DocumentationFigures.hero_stats()  # hide
 ## Results
 
 ```@raw html
-<p class="fc-section-lede">Measured with <code>etc/benchmarks.jl</code> on an Intel i7-8550U, one thread, n = 10⁵; the numbers are in <a href="performance/">Performance</a>.</p>
+<p class="fc-section-lede">Measured with <code>benchmark/docs_tables.jl</code> on an Intel i7-8550U, one thread, n = 10⁵; the numbers are in <a href="performance/">Performance</a>.</p>
 <div class="fc-tabs">
 <input type="radio" name="fc-results" id="fc-results-1" checked><label for="fc-results-1">Gradients</label>
 <div class="fc-tab-panels">

@@ -129,14 +129,11 @@ The last row involves only the PatternVector: its cost does not depend on n (the
 
 The PatternVector is never materialized: `exp.(w)` is evaluated four times instead of n, and the gradient of the
 pattern values is accumulated in registers instead of on a dense vector. The script is
-[`etc/benchmarks.jl`](etc/benchmarks.jl).
+[`benchmark/docs_tables.jl`](benchmark/docs_tables.jl).
 
 A broader suite, covering every pattern with several element types (Float16, Float64, irrationals, dual numbers),
-functions and gradients, is in [`benchmark`](benchmark) and runs on CI, which prints its summary tables:
-
-```sh
-julia --project=benchmark benchmark/runbenchmarks.jl
-```
+functions and gradients, is in [`benchmark`](benchmark): every pull request compares it with `main`
+([AirspeedVelocity.jl](https://github.com/MilesCranmer/AirspeedVelocity.jl)).
 
 ## Defining a new pattern
 

@@ -1,9 +1,12 @@
 # Status
 
 _What is in flight. Layer 4: volatile, rewritten freely; GitHub issues are the source of truth for tasks, this file is
-the index an agent reads first._ Updated: 2026-12-23
+the index an agent reads first._ Updated: 2026-12-24
 
 ## Current focus
+
+Benchmarks on AirspeedVelocity.jl (2026-12-24, D-014): a comment on every pull request compares the suite with main, the same workflow in every
+package of the author; the script of the README table is `benchmark/docs_tables.jl`.
 
 #40 (2026-12-22, PR #43, released in 0.1.17, D-013): the tests go through the public API only; the audit found no dead code, and the uncovered lines
 are listed in `references/testing.md`. It found that ReverseDiff failed on a tracked scalar with a PatternVector and

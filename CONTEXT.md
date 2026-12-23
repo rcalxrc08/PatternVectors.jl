@@ -12,8 +12,8 @@ Find the task, open the contract it points to, and load only the inputs listed t
 | Mooncake rule, ReverseDiff and SparseArrays styles | `ext/CONTEXT.md` |
 | Adding or running tests, AD backends in tests, CUDA tests | `test/CONTEXT.md` |
 | Documentation pages, figures, the shared site design | `docs/CONTEXT.md` |
-| The CI benchmark suite | `benchmark/CONTEXT.md` |
-| The README benchmark table, the logo | `etc/CONTEXT.md` |
+| The benchmark suite, the README benchmark table | `benchmark/CONTEXT.md` |
+| The logo | `etc/CONTEXT.md` |
 | Commands, CI, releases, sub-environments | `references/workflows.md` |
 | What is being worked on, known issues | `state/STATUS.md` |
 | Whether a change fits the package's goals; why a rule exists | `references/mission.md`, `references/decisions.md` |

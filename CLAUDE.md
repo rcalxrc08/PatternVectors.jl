@@ -23,7 +23,7 @@ for this project (`kaimon.toml` pins the Julia); each contract's Verify table li
 
 Map: `src/PatternVectors.jl` includes the stages in order, `01_vector` → `02_broadcast` → `03_rrules` → `04_patterns` →
 `05_linearalgebra`; `ext/` the Mooncake, Reactant, ReverseDiff and SparseArrays extensions; `test/` the suite (`test/reactant/` local Reactant tests); `docs/` the
-Documenter site; `benchmark/` the CI benchmark suite; `etc/` the README benchmark script and the logo.
+Documenter site; `benchmark/` the suite compared on every pull request and the script of the README table; `etc/` the logo.
 
 Rules for every change (details in `references/conventions.md`):
 

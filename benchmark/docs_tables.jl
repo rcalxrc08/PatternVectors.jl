@@ -1,5 +1,5 @@
-# Benchmarks of the README: dense weights vs PatternVector, forward and gradients (Zygote, Mooncake, Enzyme).
-# Run with PatternVectors, BenchmarkTools, Zygote, Mooncake and Enzyme in the active environment.
+# The table of the README and of docs/src/performance.md: dense weights vs PatternVector, forward and gradients (Zygote, Mooncake,
+# Enzyme), printed as markdown. By hand, on an idle machine: julia --project=benchmark benchmark/docs_tables.jl
 using PatternVectors, BenchmarkTools, Zygote, Mooncake, Enzyme, Printf
 
 # Weights [a, b, c, b, c, ..., d] (Simpson-like), dense vs PatternVector, built from the same parameters

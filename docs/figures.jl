@@ -43,7 +43,7 @@ function base_plot(theme; kwargs...)
     return plot(; size = (760, 430), background_color = :transparent, foreground_color_text = theme.muted, foreground_color_guide = theme.muted, foreground_color_axis = theme.axis, foreground_color_border = theme.axis, foreground_color_legend = nothing, legend_background_color = :transparent, legendfontcolor = theme.text, titlefontcolor = theme.text, gridcolor = theme.grid, gridalpha = 1, gridlinewidth = 1, framestyle = :axes, fontfamily = "sans-serif", titlefontsize = 12, guidefontsize = 10, tickfontsize = 9, legendfontsize = 9, titlelocation = :left, left_margin = 4Plots.mm, bottom_margin = 4Plots.mm, kwargs...)
 end
 
-# The gradient timings of performance.md (etc/benchmarks.jl, n = 10^5, Intel i7-8550U, one thread), in microseconds.
+# The gradient timings of performance.md (benchmark/docs_tables.jl, n = 10^5, Intel i7-8550U, one thread), in microseconds.
 const BACKENDS = ["Forward", "Zygote", "Mooncake", "Enzyme"]
 const GRADIENTS = ["sum(w .* x)" => ([387, 1860, 11600, 1680], [165, 959, 864, 794]), "sum(sin.(w .* x) .* exp.(w))" => ([2770, 7400, 18800, 9810], [1640, 4690, 12700, 9000]), "sum(exp.(w) .* w)" => ([1270, 4430, 12800, 4800], [0.067, 2.2, 0.671, 0.228])]
 
