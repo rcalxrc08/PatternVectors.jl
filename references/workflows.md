@@ -14,7 +14,8 @@ _How to run, test, document and release._ (Layer 3 reference.)
 
 ```bash
 julia --project -e 'import Pkg; Pkg.test()'             # test/runtests.jl, then the AD backends
-julia --project=benchmark benchmark/runbenchmarks.jl
+gh workflow run Benchmark.yml --ref <branch> -f base=v0.1.17   # the suite against any version (benchmark/CONTEXT.md)
+julia --project=benchmark benchmark/docs_tables.jl     # the table of the README and of the docs
 julia --project=test/reactant -e 'import Pkg; Pkg.instantiate(); include("test/reactant/runtests.jl")'  # Reactant (XLA), local only; REACTANT_BACKEND=cuda on Linux
 julia --project=docs docs/make.jl                      # Documenter site, into docs/build
 julia -e 'using JuliaFormatter; format(".")'            # uses .JuliaFormatter.toml
@@ -22,8 +23,8 @@ julia -e 'using JuliaFormatter; format(".")'            # uses .JuliaFormatter.t
 
 ## CI
 
-`CI.yml`: Julia `lts` (1.10, the lowest supported) and `1` (the latest release), ubuntu, with coverage (Codecov). `Benchmark.yml`: the suite on 1.12, results as an
-artifact and job summary. `DeployPage.yml`: the docs through the Pages artifact (no `gh-pages` branch, #14).
+`CI.yml`: Julia `lts` (1.10, the lowest supported) and `1` (the latest release), ubuntu, with coverage (Codecov). `Benchmark.yml`: AirspeedVelocity.jl
+compares the suite with main on every pull request, in one comment (D-014). `DeployPage.yml`: the docs through the Pages artifact (no `gh-pages` branch, #14).
 `CompatHelper.yml`. The default branch is `main`.
 
 ## Sub-environments

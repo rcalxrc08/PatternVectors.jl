@@ -1,7 +1,11 @@
 # Benchmark suite of PatternVectors.jl: every pattern, with several element types and functions, against the same
 # operation on the dense vector (`collect`), plus gradients with Zygote and Mooncake.
-# Defines `SUITE` (a BenchmarkTools.BenchmarkGroup) and `SKIPPED` (combinations that cannot be built).
+# Defines `SUITE`, which AirspeedVelocity.jl compares with main on every pull request (Benchmark.yml); the combinations that cannot be
+# built are left out, with a message.
 using PatternVectors, BenchmarkTools, Zygote, Mooncake, ForwardDiff
+# a fifth of a second per benchmark, set before the suite is built: each benchmark copies the parameters when it is created. The suite was
+# larger at first (437 benchmarks of half a second): 55 minutes per pull request, and a comment at the limit of GitHub's size.
+BenchmarkTools.DEFAULT_PARAMETERS.seconds = 0.2
 
 const N = 10_000
 
@@ -9,7 +13,6 @@ const N = 10_000
 const ELTYPES = (
     "Float16" => Float16.((0.3, 1.2, 0.7, 0.4)),
     "Float64" => (0.3, 1.2, 0.7, 0.4),
-    "Irrational" => (π, π, π, π),
     "Dual" => ForwardDiff.Dual.((0.3, 1.2, 0.7, 0.4), 1.0),
 )
 
@@ -24,7 +27,7 @@ const PATTERNS = (
 )
 
 poly(u) = u * u + 2 * u + 1
-const FUNCTIONS = ("sin" => sin, "exp" => exp, "poly" => poly)
+const FUNCTIONS = ("exp" => exp, "poly" => poly)
 
 # Forward operations on a vector p (PatternVector or dense) and a dense Float64 vector x
 const OPERATIONS = (
@@ -39,7 +42,6 @@ const GRADIENT_OPERATIONS = (
 )
 
 const SUITE = BenchmarkGroup()
-const SKIPPED = String[]
 
 # Group at the path `keys` of `g`, created when missing
 function group(g::BenchmarkGroup, keys...)
@@ -56,7 +58,7 @@ for (tname, vals) in ELTYPES, (pname, make) in PATTERNS
         pv = PatternVector(N, make(vals))
         pv, collect(pv)
     catch e
-        push!(SKIPPED, "$pname{$tname}: $(firstline(e))")
+        @info "Left out: $pname{$tname}: $(firstline(e))"
         continue
     end
     g = group(SUITE, "forward", "sum(p)", pname, tname)
@@ -66,7 +68,7 @@ for (tname, vals) in ELTYPES, (pname, make) in PATTERNS
         try
             op(f, pv, x) ≈ op(f, dense, x) || error("PatternVector and dense results differ")
         catch e
-            push!(SKIPPED, "$oname with $fname on $pname{$tname}: $(firstline(e))")
+            @info "Left out: $oname with $fname on $pname{$tname}: $(firstline(e))"
             continue
         end
         g = group(SUITE, "forward", oname, pname, tname, fname)

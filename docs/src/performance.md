@@ -33,15 +33,11 @@ The last row involves only the `PatternVector`: its cost does not depend on n (t
 
 The `PatternVector` is never materialized: `exp.(w)` is evaluated four times instead of n, and the gradient of the
 pattern values is accumulated in registers instead of on a dense vector. The script is
-[`etc/benchmarks.jl`](https://github.com/rcalxrc08/PatternVectors.jl/blob/main/etc/benchmarks.jl).
+[`benchmark/docs_tables.jl`](https://github.com/rcalxrc08/PatternVectors.jl/blob/main/benchmark/docs_tables.jl).
 
-A broader suite, covering every pattern with several element types (Float16, Float64, irrationals, dual numbers),
-functions and gradients, is in [`benchmark`](https://github.com/rcalxrc08/PatternVectors.jl/tree/main/benchmark) and
-runs on CI, which prints its summary tables:
-
-```sh
-julia --project=benchmark benchmark/runbenchmarks.jl
-```
+A broader suite, covering every pattern with several element types (Float16, Float64, dual numbers),
+functions and gradients, is in [`benchmark`](https://github.com/rcalxrc08/PatternVectors.jl/tree/main/benchmark): every
+pull request compares it with `main` ([AirspeedVelocity.jl](https://github.com/MilesCranmer/AirspeedVelocity.jl)).
 
 ## Against index loops
 

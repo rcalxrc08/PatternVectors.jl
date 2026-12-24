@@ -1,6 +1,6 @@
 # Performance
 
-_Where the measured numbers live and how to measure._ (Layer 3 reference; `benchmark/` and `etc/benchmarks.jl` update
+_Where the measured numbers live and how to measure._ (Layer 3 reference; `benchmark/` updates
 the numbers.)
 
 | Numbers | Where | Conditions |
@@ -9,7 +9,7 @@ the numbers.)
 | Cotangent of `sum`: package rule vs Zygote's, vs FillArrays | `docs/src/ad.md` | n = 10^6, Zygote 0.7.18 |
 | Mooncake rule versions, fused vs eager, CPU and GPU | `mooncake.md` | 2026-10-29 to 2026-11-01, MX150 for the GPU |
 | `dot_rrule` | `autodiff.md` | n = 10^6 |
-| CI suite | `Benchmark.yml` artifact | trends only |
+| The suite, this branch against main | the comment of each pull request (`Benchmark.yml`, AirspeedVelocity.jl, D-014) | one process per version on a shared runner: a ratio beyond 20% is measured again |
 
 How to measure:
 

@@ -210,6 +210,6 @@ Enzyme 0.13 differentiates PatternVector structurally, like Mooncake without its
 - Zygote mis-differentiates dense references like `gen.(1:n, n, a, b, c, d)` with `ifelse`
   (https://github.com/FluxML/Zygote.jl/issues/1602).
 - The phone (Galaxy S9+) connects via MTP: not a filesystem, cannot be used as a working disk.
-- The README performance table (`etc/benchmarks.jl`, n = 10^5) was regenerated on 2026-11-02 at about 16% load: every
+- The README performance table (`benchmark/docs_tables.jl`, n = 10^5) was regenerated on 2026-11-02 at about 16% load: every
   column, dense included, reads about 40% slower than the previous table, so compare within the table. On `sum(sin.(w .* x) .* exp.(w))` Mooncake is now behind Zygote
   and Enzyme: the fused expression is recomputed per argument.
