@@ -44,9 +44,12 @@ package (see [Defining a new pattern](#defining-a-new-pattern)).
 
 ## How to install
 
+The package is in a registry of its own, added once:
+
 ```julia
 using Pkg
-Pkg.add(url = "https://github.com/rcalxrc08/PatternVectors.jl")
+Pkg.Registry.add(url = "https://github.com/rcalxrc08/LocalRegistry.git")
+Pkg.add("PatternVectors")
 ```
 
 and to run the tests:
