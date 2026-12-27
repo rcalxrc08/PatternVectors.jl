@@ -134,7 +134,7 @@ were set at the same time.
   FinancialFFT.jl, Heston, 13 strikes: `LewisMethod(600, 20000)` 57 -> 3.3 ms (590048 -> 26 allocations), `LewisMethod(1e-8)`
   3.1 -> 0.24 ms, `CarrMadanLewisMethod(600, 14)` 58 -> 4.8 ms.
 - **Consequences:** nothing changes from 1.11 on. The file goes with the support of Julia 1.10.
-- **Status:** active
+- **Status:** superseded by D-015
 
 ## D-013 (2026-12-22, #40) Tests through the public API only
 
@@ -156,4 +156,11 @@ were set at the same time.
 - **Consequences:** `etc/benchmarks.jl` is now `benchmark/docs_tables.jl`; each version is measured once, in one process, on a shared runner, so a ratio beyond 20% is measured again in
   alternating processes before it is believed (rcalxrc08/FinancialFFT.jl#162). No timings on the pushes to the default branch.
 - **Alternatives:** a package of the author with alternating processes (one more repository); identical scripts copied in every package.
+- **Status:** active
+
+## D-015 (2026-12-28) Julia 1.10 is not supported
+
+- **Decision:** the compat floor is Julia 1.11, and CI runs the latest release only. A mixed broadcast is flattened by `Base.Broadcast.flatten`.
+- **Why:** the author's choice (2026-12-27) for the packages that are not in the General registry. Of 1.10 only the workaround of D-012 was left here.
+- **Consequences:** `src/02_broadcast/flatten.jl` is gone; nothing changes from 1.11 on, where `flatten_broadcast` was already Base's function.
 - **Status:** active

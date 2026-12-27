@@ -545,8 +545,8 @@ end
     f1(p, x) = cos.(p .* x) .+ p
     f2(p, q, x) = exp.(sin.(q .* x) .* p) .- q ./ x
     f3(p, q, X) = X .* (p .+ q) .+ sin.(p)
-    # a literal power and a Rational one level deeper: a dynamic call per element on Julia 1.10 with its own
-    # Broadcast.flatten (FinancialFFT.jl#137, #39)
+    # a literal power and a Rational one level deeper: a dynamic call per element where the flat
+    # function is not inferred (FinancialFFT.jl#137, #39)
     f4(p, x) = @. p * exp(x) / (1 // 4 + x^2)
     f5(p, q, x) = @. p * exp(cos(x * q + 1) - x^2 / (1 + x^2)) / (2 + sqrt(x))
     @test @inferred(f1(pv, x)) ≈ f1(collect(pv), x)

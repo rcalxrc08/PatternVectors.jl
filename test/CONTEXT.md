@@ -24,8 +24,7 @@ How the suite is organized, how to run a part of it, what CI runs.
   one of the exceptions listed in `references/testing.md`.
 - Compare allocations with `@allocated` on a function called once before, inside a function: at the top level the
   globals inflate them.
-- Fast loop: `include` the one test file in the project's Kaimon session; before a commit: `run_tests()`; CI on 1.11
-  and 1.12.
+- Fast loop: `include` the one test file in the project's Kaimon session; before a commit: `run_tests()`; CI on Julia 1.
 - `bench_zygote_mooncake.jl` is an untracked local scratch file, not part of the suite.
 
 ## Outputs

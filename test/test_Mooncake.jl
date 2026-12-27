@@ -168,7 +168,7 @@ end
         return @allocated Mooncake.value_and_gradient!!(rule, long_expression, 0.3, 0.7, x)
     end
     x = rand(10^4)
-    # the rule applies only where the flat function is inferred: on Julia 1.10 that takes flatten_broadcast (152 MB before, #39)
+    # the rule applies only where the flat function is inferred (152 MB otherwise, #39)
     @test allocated_after_compilation(Mooncake.build_rrule(long_expression, 0.3, 0.7, x), x) < 8 * sizeof(x)
 end
 

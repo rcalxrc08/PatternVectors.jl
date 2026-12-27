@@ -1,7 +1,6 @@
 module PatternVectors
 using ChainRulesCore
 include("01_vector/patternvector.jl")
-include("02_broadcast/flatten.jl")
 include("02_broadcast/broadcast.jl")
 include("03_rrules/rrules.jl")
 include("04_patterns/zeropattern.jl")
