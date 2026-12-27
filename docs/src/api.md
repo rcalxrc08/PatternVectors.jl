@@ -5,15 +5,10 @@
 
 # API reference
 
-
 ```@raw html
-<nav class="fc-toc">
-<a href="#Vector"><b>01</b>Vector</a>
-<a href="#Patterns"><b>02</b>Patterns</a>
-<a href="#Index"><b>03</b>Index</a>
-</nav>
 </div>
 ```
+
 ## Vector
 
 ```@docs
