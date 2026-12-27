@@ -23,7 +23,7 @@ julia -e 'using JuliaFormatter; format(".")'            # uses .JuliaFormatter.t
 
 ## CI
 
-`CI.yml`: Julia `lts` (1.10, the lowest supported) and `1` (the latest release), ubuntu, with coverage (Codecov). `Benchmark.yml`: AirspeedVelocity.jl
+`CI.yml`: Julia `1` (the latest release; the lowest supported is 1.11), ubuntu, with coverage (Codecov). `Benchmark.yml`: AirspeedVelocity.jl
 compares the suite with main on every pull request, in one comment (D-014). `DeployPage.yml`: the docs through the Pages artifact (no `gh-pages` branch, #14).
 `CompatHelper.yml`. The default branch is `main`.
 

@@ -1,9 +1,11 @@
 # Status
 
 _What is in flight. Layer 4: volatile, rewritten freely; GitHub issues are the source of truth for tasks, this file is
-the index an agent reads first._ Updated: 2026-12-24
+the index an agent reads first._ Updated: 2026-12-28
 
 ## Current focus
+
+Unreleased (2026-12-28), D-015: Julia 1.10 dropped (the author's choice, 2026-12-27), and with it `src/02_broadcast/flatten.jl`; the compat floor is 1.11, CI runs Julia 1.
 
 Benchmarks on AirspeedVelocity.jl (2026-12-24, D-014): a comment on every pull request compares the suite with main, the same workflow in every
 package of the author; the script of the README table is `benchmark/docs_tables.jl`.
@@ -61,7 +63,7 @@ branch is merged.
 | Issue | Symptom | Workaround |
 |:--|:--|:--|
 | FluxML/Zygote.jl#1602 | Zygote mis-differentiates dense references with `ifelse` | `@test_broken` cases |
-| local Enzyme on Julia 1.13 | `test_Enzyme.jl` aborted at line 37 locally (`handleKnownCallDerivatives`), not on CI | CI on 1.11 and 1.12 |
+| local Enzyme on Julia 1.13 | `test_Enzyme.jl` aborted at line 37 locally (`handleKnownCallDerivatives`), not on CI | CI on Julia 1 |
 | Enzyme on CUDA | fails on the MX150 even for dense `CuArray`s; `MixedDuplicated` with a `PatternVector` | not verifiable on this machine |
 
 ## Technical debt
