@@ -1,19 +1,14 @@
 ```@raw html
 <div class="fc-page-head">
-<p class="fc-kicker"><span>Guide 02</span> Gradients on the pattern values</p>
+<p class="fc-kicker"><span>Guide</span> Gradients on the pattern values</p>
 ```
 
 # Automatic differentiation
 
-
 ```@raw html
-<div class="fc-meta"><span>Zygote</span><span>Mooncake</span><span>Enzyme</span><span>ReverseDiff</span></div>
-<nav class="fc-toc">
-<a href="#Zygote"><b>01</b>Zygote</a>
-<a href="#Enzyme"><b>02</b>Enzyme</a>
-</nav>
 </div>
 ```
+
 | Backend | Support | Gradient with respect to a `PatternVector` |
 |:--|:--|:--|
 | [Zygote.jl](https://github.com/FluxML/Zygote.jl) | ChainRules rules shipped with the package | a `PatternVector` for expressions involving only patterns, a dense vector when mixed with dense arrays |
@@ -22,7 +17,7 @@
 | [Enzyme.jl](https://github.com/EnzymeAD/Enzyme.jl) | works natively, no extension needed | pass the vector as `Active`: the result is a `PatternVector` whose `.pattern` holds the gradient |
 
 With Mooncake and Enzyme the gradient with respect to a `PatternVector` is accumulated directly on its pattern values,
-never on a dense vector, so its cost does not depend on the length.
+never on a dense vector ([The gradient on the values](theory.md#Gradients)): when only patterns are involved, its cost does not depend on the length.
 
 ## Zygote
 
