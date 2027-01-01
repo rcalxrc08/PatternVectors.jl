@@ -1,89 +1,88 @@
-```@raw html
-<div class="fc-page-head">
-<p class="fc-kicker"><span>Guide</span> Build, index, broadcast</p>
-```
+# Use a pattern
 
-# Getting started
+A [`PatternVector`](@ref) is a length and a pattern. The pattern has the values and says where they go. After that it is a vector like any other.
 
-A `PatternVector` is a vector: it can be indexed, summed and broadcast as any other. It stores its length and the few values of its pattern.
+## Choose the pattern
 
-```@raw html
-</div>
-```
-
-## Building a PatternVector
-
-A [`PatternVector`](@ref) is built from a length and a pattern. All the values of a pattern must have the same type,
-and the length must be at least the minimum length of the pattern.
+- **The same value everywhere**: [`FillPattern`](@ref)`(a)`, or [`ZeroPattern`](@ref)`(0.0)` for zeros
+- **The first value is different**: [`InitialValuePattern`](@ref)`(first, others)`
+- **The last value is different**: [`FinalValuePattern`](@ref)`(others, last)`
+- **Both ends are different**: [`PaddedFillPattern`](@ref)`(first, inside, last)`, as the weights of the trapezoid rule
+- **Two values that alternate**: [`EvenOddPattern`](@ref)`(a, b)`, `a` at the odd places
+- **Two values that alternate between two ends**: [`PaddedEvenOddPattern`](@ref)`(first, a, b, last)`, as the weights of Simpson's rule
+- **Another layout**: [write it](#New-patterns)
 
 ```@example usage
 using PatternVectors
-x = PatternVector(7, EvenOddPattern(0.2, 2.3))
+PatternVector(7, EvenOddPattern(1.0, -1.0))
 ```
 
 ```@example usage
-initial_value, value_even, value_odd, final_value = 0.2, 2.3, -0.2, 1.3
-PatternVector(7, PaddedEvenOddPattern(initial_value, value_even, value_odd, final_value))
+PatternVector(7, PaddedEvenOddPattern(1.0, 4.0, 2.0, 1.0))
 ```
 
-## Indexing
+The values of a pattern must have one type: write `1.0` and not `1` next to a `4.0`. The values can also be `Float32`, integers or dual numbers.
 
-A `PatternVector` is closed under indexing with ranges:
+## Broadcast
 
-```@example usage
-apv = PatternVector(70, PaddedEvenOddPattern(0.2, -2.0, 4.0, 2.3))
-apv[1:7:50]
-```
-
-## Broadcasting
-
-A scalar function broadcast over a `PatternVector` is evaluated once per distinct value and returns a
-`PatternVector`:
-
-```@example usage
-av = PatternVector(10, EvenOddPattern(0.2, -2.0))
-@. sin(av)
-```
-
-Broadcasting between `PatternVector`s returns a `PatternVector`; broadcasting a `PatternVector` with **any** other
-`AbstractArray` returns an array of the other type, computed in one fused loop:
+Between patterns, a function runs once for each value, and the result is a pattern:
 
 ```@example usage
 x = PatternVector(10, EvenOddPattern(0.2, 2.3))
-y = randn(10)
 z = PatternVector(10, PaddedEvenOddPattern(0.2, -2.0, 4.0, 2.3))
+@. sin(x) + exp(z)
+```
+
+With any other array the result is an array of that type, computed in one loop. The parts with patterns only are still computed once for each value: here `sin` runs twice, not ten times.
+
+```@example usage
+y = collect(1.0:10.0)
 @. sin(x) * y + z
 ```
 
-In a mixed broadcast, a sub-expression on `PatternVector`s only is still evaluated on the patterns: in
-`exp.(x) .* y`, `exp` is called twice, not ten times.
+Write the whole formula in one broadcast, as here. If you store `w .* y` first, you create a full vector.
 
-## Simpson's rule
+## Index and sum
 
-The weights of the quadrature rules on a uniform grid are patterns, `[1/2, 1, …, 1, 1/2]` for the trapezoid rule and `[1/3, 4/3, 2/3, …, 4/3, 1/3]` for Simpson's ([derivation](theory.md#Quadrature-weights)). With a `PatternVector` the integral is one
-line, without index loops, on the CPU and on the GPU alike:
+A range gives a pattern again, and a sum does not go through the elements:
 
 ```@example usage
-trapezoid_weights(n) = PatternVector(n, PaddedFillPattern(1/2, 1.0, 1/2))
-simpson_weights(n) = PatternVector(n, PaddedEvenOddPattern(1/3, 4/3, 2/3, 1/3))
-integrate(weights, f, h) = h * sum(weights(length(0:h:1)) .* f.(0:h:1)) # on [0, 1]
-quadrature_error(weights, h) = abs(integrate(weights, exp, h) - (exp(1) - 1))
-[quadrature_error(w, h) for h in (1/10, 1/20, 1/40), w in (trapezoid_weights, simpson_weights)]
+z[2:2:8], sum(z)
 ```
 
-Halving the step divides the error by 4 with the trapezoid rule and by 16 with Simpson's:
+## Integrate with Simpson's rule
+
+The weights of the rules on a uniform grid are patterns ([derivation](theory.md#Quadrature-weights)):
 
 ```@example usage
-[quadrature_error(w, 1/20) / quadrature_error(w, 1/40) for w in (trapezoid_weights, simpson_weights)]
+trapezoid(n) = PatternVector(n, PaddedFillPattern(1 / 2, 1.0, 1 / 2))
+simpson(n) = PatternVector(n, PaddedEvenOddPattern(1 / 3, 4 / 3, 2 / 3, 1 / 3))
+function integrate(rule, f, a, b, n)   # an odd n for Simpson
+    x = range(a, b, length = n)
+    return step(x) * sum(rule(n) .* f.(x))
+end
+exact = exp(1) - 1
+[integrate(rule, exp, 0, 1, n) - exact for n in (11, 21, 41), rule in (trapezoid, simpson)]
 ```
 
-`dot(w, y)` from LinearAlgebra gives the same result with broadcasts and a reduction only, so that it runs on the
-device of `y`. FinancialFFT.jl and VibratoMonteCarlo.jl take their quadrature weights from these patterns.
+Each row has half the step of the one above. The error falls by 4 with the trapezoid rule, and by 16 with Simpson's.
+
+For a result on a GPU without a temporary array use `dot(simpson(n), y)` of LinearAlgebra.
+
+## Use a GPU
+
+Nothing changes, because a pattern has no memory of its own to move. Write its values in the type of the other array:
+
+```julia
+using CUDA
+y = cu(randn(Float32, 10))
+signs = PatternVector(10, EvenOddPattern(1.0f0, -1.0f0))
+@. signs * y   # a CuArray
+```
 
 ## New patterns
 
-A pattern is an immutable struct subtyping `AbstractPattern{T}`, and it can be defined outside the package. The
-methods below are all that is needed; as an example, a pattern repeating three values, `[a, b, c, a, b, c, …]`:
+A layout that is not in the list is a type of your own, in your code, and a few methods. This one repeats three values, `[a, b, c, a, b, c, …]`:
 
 ```@example cyclic
 using PatternVectors, ChainRulesCore
@@ -126,8 +125,7 @@ end
 nothing # hide
 ```
 
-`determine_mixed_pattern` is checked in both argument orders, so each pair is defined once. The new pattern works as
-the others:
+Define each pair of `determine_mixed_pattern` once: the package tries both orders. The new pattern works as the others:
 
 ```@example cyclic
 c = PatternVector(8, CyclicPattern(1.0, 2.0, 3.0))
@@ -136,11 +134,7 @@ exp.(c) .+ PatternVector(8, FillPattern(1.0))
 
 ### Differentiating a new pattern
 
-Enzyme and Mooncake need nothing more. Mooncake's rule for broadcasts mixing `PatternVector`s and arrays
-differentiates `getindex_pattern` on the pattern rebuilt from dual numbers with its positional constructor
-(`CyclicPattern(a, b, c)`), so all fields must have the element type. Zygote needs `pattern_to_vector_pullback`, which
-maps a cotangent vector `Δ` (dense or `PatternVector`) onto the pattern fields, together with the rule for the
-constructor:
+Enzyme and Mooncake need nothing more, if all the fields have the element type. Zygote needs two methods: `pattern_to_vector_pullback`, which adds up a derivative for each element into one for each value, and the rule of the constructor:
 
 ```julia
 function ChainRulesCore.rrule(::Type{CyclicPattern}, a, b, c)
@@ -156,14 +150,11 @@ function pattern_to_vector_pullback(::Type{<:CyclicPattern{T}}, Δ, n) where {T}
 end
 ```
 
-The patterns in [`src/04_patterns`](https://github.com/rcalxrc08/PatternVectors.jl/tree/main/src/04_patterns) follow the
-same structure.
+The patterns in [`src/04_patterns`](https://github.com/rcalxrc08/PatternVectors.jl/tree/main/src/04_patterns) follow the same structure.
 
-## Testing
+## Similar packages
 
-```julia
-using Pkg
-Pkg.test("PatternVectors")
-```
-
-The tests cover the patterns and the broadcasts, then Zygote, ReverseDiff, Mooncake and Enzyme.
+- [FillArrays.jl](https://github.com/JuliaArrays/FillArrays.jl): arrays of any dimension with one value. A broadcast of a function with three arguments, such as `muladd`, turns them into full arrays
+- [LazyArrays.jl](https://github.com/JuliaArrays/LazyArrays.jl): arrays joined and computed later. They can have different ends, and a broadcast runs the function for each element
+- [SparseArrays](https://github.com/JuliaSparse/SparseArrays.jl): vectors that are zero almost everywhere
+- [StaticArrays.jl](https://github.com/JuliaArrays/StaticArrays.jl): short vectors whose elements are all different

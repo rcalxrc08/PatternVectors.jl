@@ -1,19 +1,44 @@
 # Documentation design
 
-_The site design shared by the docs of all the rcalxrc08 packages._ (Layer 3 reference.)
+_The Documenter site: who reads it, what each page is for, how it looks._ (Layer 3 reference: stable facts, loaded only when a stage CONTEXT.md lists it.)
 
-- Documenter site, published with GitHub Pages from Actions (`DeployPage.yml`).
-- The design is shared by the docs of all the rcalxrc08 packages (identical copies of `src/assets/{style,site,home,figures}.css`, `theme.js` (the theme of the system, unless the reader picks one), `page.js`: edit them together). Its rules (2026-12-28): text at about 75 characters a
-  line, code, tables, figures and formulas across the column (lines of code up to about 90 characters, or they scroll); one colour for links, inline code without colour; no numbers, chips or strips of links by hand (`page.js` lists the
-  sections of a page on the right of a wide screen); table headers as they are written, never in capitals; statements as `!!! theorem "…"` or `!!! definition "…"`, a long proof or table as `!!! details "…"`; the home page is what it
-  is, how to start, the mathematics in short, then the rest.
-- The theory is one page, `theory.md`: a pattern as a linear map of its values, the broadcasts, the reductions and the gradients as theorems, and the weights of the quadrature rules. The page of the new patterns is a section of `usage.md` (2026-12-28).
-- `index.md` is the landing page; `docs/figures.jl` (a module of its own in `make.jl`) draws its hero (every pattern as
-  a strip of cells, read from the vectors; palette and colour helpers from `docs/surface.jl`), the gradient chart of
-  `performance.md`'s table (static data: update both together) and `hero_stats()` for the stat tiles; figures go to
-  `docs/src/assets/figures/` (git-ignored).
-- The logo and favicon live in `etc/` and are copied by `make.jl`.
-- Markdown tables need `|:--|`: plain `|---|` columns are right-aligned.
-- Derived formulas are generated with Symbolics at build time (`docs/formulas.jl`, a module `DocumentationFormulas` of
-  its own in `make.jl`, called by `@eval` blocks), from the package's own functions, and each is checked numerically
-  against the package before it is shown (as in VibratoMonteCarlo.jl): no derived formula is typed by hand.
+## The reader
+
+A Julia programmer with long vectors that have a few values, such as quadrature weights or signs that alternate. They write for a GPU or differentiate their code, where a loop with an index is not an option.
+
+What the package does, in the order the home page shows it, each with code and its result:
+
+1. A function runs once for each value, however long the vector is.
+2. A broadcast with a normal array is one loop on the device of that array.
+3. A gradient has the size of the pattern.
+
+## The pages
+
+One job for each page ([Diataxis](https://diataxis.fr)). `make.jl` has their order.
+
+| Page | The question it answers |
+|:--|:--|
+| `index.md` | What is it, and is it for me? |
+| `usage.md` | Which pattern, and how do I use it or add one? |
+| `ad.md` | Which differentiation package, and what does its gradient mean? |
+| `performance.md` | When do I gain time? |
+| `theory.md` | Why is it right? All the mathematics, with its proofs |
+| `api.md` | Reference |
+
+An address never disappears: `make.jl` leads the old `patterns/` to `usage/#New-patterns`. Keep that heading.
+
+## Rules for the content and the look
+
+They are those of FinancialCalibrator.jl, in its `references/docs_design.md`: the answer first, plain English, no internal names nor issue numbers, a table only for a lookup with two or three columns, one picture on the home page. For this package:
+
+- It is not about finance: an example is an integral or a sum that every programmer knows.
+- A statement of the theory is `!!! theorem "…"`, and its proof `!!! details "Proof"`.
+
+## How it is built
+
+- `formulas.jl` generates the formulas of the quadrature rules with Symbolics, and checks that the weights are the patterns of the page. No derived formula is typed by hand.
+- `figures.jl` draws the picture of the home page (an SVG written by hand, from the vector of its `@example` block), the chart of the gradients, and the chart of the sums, which it times itself with the functions of `performance.md`.
+- The measured times of the gradients are in `src/assets/measurements.toml`, with the machine, the version and the date. They come from `benchmark/docs_tables.jl`: run it on an idle machine, edit the file, and the chart follows.
+- `style.css`, `site.css`, `home.css`, `figures.css`, `theme.js` and `page.js` are identical in the docs of all the rcalxrc08 packages: edit them together.
+- The logo and the favicon are in `etc/`, and `make.jl` copies them.
+- Local preview: `CI=true julia --project=docs docs/make.jl`, two minutes, then serve `docs/build` over HTTP. `DeployPage.yml` publishes the site from Actions.

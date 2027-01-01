@@ -1,16 +1,7 @@
-```@raw html
-<div class="fc-page-head">
-<p class="fc-kicker"><span>Theory</span> A few values and a linear map</p>
-```
-
 # Patterns as linear maps
 
 A vector of ``n`` elements with ``k`` distinct values is a small vector multiplied by a matrix that is never formed. This is why a broadcast costs ``k`` evaluations instead of ``n``, and why a gradient with respect to the vector has ``k``
 numbers in it.
-
-```@raw html
-</div>
-```
 
 ## The matrix of a pattern
 
@@ -22,15 +13,13 @@ v = P\, \theta , \qquad v_i = \theta_{c(i)} .
 
 Every row of ``P`` has a single 1, and ``P^\top P = \mathrm{diag}(m_1, \dots, m_k)``, with ``m_j`` the number of indices of the class ``j``. The seven patterns differ in ``c`` only:
 
-| Pattern | Values | Classes |
-|:--|:--|:--|
-| [`ZeroPattern`](@ref) | none | all the elements are zero |
-| [`FillPattern`](@ref) | 1 | all the indices |
-| [`InitialValuePattern`](@ref) | 2 | the first index, the others |
-| [`FinalValuePattern`](@ref) | 2 | the others, the last index |
-| [`PaddedFillPattern`](@ref) | 3 | the first index, the inside, the last index |
-| [`EvenOddPattern`](@ref) | 2 | the two parities |
-| [`PaddedEvenOddPattern`](@ref) | 4 | the first index, the two parities inside, the last index |
+- [`ZeroPattern`](@ref): no value, every element is zero
+- [`FillPattern`](@ref): one class
+- [`InitialValuePattern`](@ref): the first index, and the others
+- [`FinalValuePattern`](@ref): the last index, and the others
+- [`PaddedFillPattern`](@ref): the first index, the inside, the last index
+- [`EvenOddPattern`](@ref): the odd and the even indices
+- [`PaddedEvenOddPattern`](@ref): the first index, the even and the odd ones inside, the last index
 
 The matrix can be read from the package, a column for each value:
 
@@ -95,7 +84,7 @@ Reverse mode carries the derivative of a scalar ``y`` with respect to every inte
 !!! details "Proof"
     ``y`` depends on ``\theta`` through ``v`` only, so ``\partial y / \partial \theta_j = \sum_i \bar v_i\, \partial v_i / \partial \theta_j = \sum_i \bar v_i\, P_{ij}``. The second statement is ``P^\top P\, \eta``.
 
-The two cases are the two rows of the tables in [Performance](performance.md). In `sum(w .* x)` the cotangent of `w` is the dense `x`, and the gradient is one pass that adds each element to one of ``k`` accumulators, without a dense vector for ``\bar v``.
+The two cases are those of [What you gain](performance.md#In-a-gradient). In `sum(w .* x)` the cotangent of `w` is the dense `x`, and the gradient is one pass that adds each element to one of ``k`` accumulators, without a dense vector for ``\bar v``.
 In `sum(exp.(w) .* w)` everything is a pattern, and the cost of the gradient does not depend on ``n``. The numbers are those of the dense computation, up to the rounding of the sums:
 
 ```@example theory
@@ -105,7 +94,7 @@ gradient = only(Zygote.gradient(θ -> sum(sin.(vector(θ)) .* x), θ))
 gradient ≈ P' * (cos.(P * θ) .* x)
 ```
 
-The cotangent of `sum(x)`, for any vector `x`, is the simplest pattern: a constant vector. The rule of the package returns it as a `FillPattern`, see [Automatic differentiation](ad.md).
+The cotangent of `sum(x)`, for any vector `x`, is the simplest pattern: a constant vector. The rule of the package returns it as a `FillPattern`, see [Differentiate through a pattern](ad.md).
 
 ## Quadrature weights
 
@@ -152,4 +141,4 @@ that is `PaddedFillPattern(1/2, 1, 1/2)` and `PaddedEvenOddPattern(1/3, 4/3, 2/3
 Main.DocumentationFormulas.composite_errors()
 ```
 
-so halving ``h`` divides the error by 4 with the trapezoid rule and by 16 with Simpson's, as measured in [Getting started](usage.md).
+so halving ``h`` divides the error by 4 with the trapezoid rule and by 16 with Simpson's, as measured in [Use a pattern](usage.md#Integrate-with-Simpson's-rule).
