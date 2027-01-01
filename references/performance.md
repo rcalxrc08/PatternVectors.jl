@@ -22,3 +22,9 @@ How to measure:
 - Hand-written `f` hide boxing: real expressions go through `Broadcast.flatten` closures, so compare with those.
 - On `sum(sin.(w .* x) .* exp.(w))` Mooncake is behind Zygote and Enzyme: the fused expression is recomputed per
   argument (`mooncake.md`, "Trade-off").
+
+## Float32 against Float64
+
+Every operation is faster in `Float32`, except `exp.(p)` and `sum(p)` of a pattern alone (ratios 1.0 to 1.2, #48). Their whole work is one to four scalar operations, 1 to 20 ns whatever `n`
+is: Base's scalar `exp` takes as long in the two types, and so do a few products and additions. Where the time depends on `n` (`p .* x`, `dot(p, x)`, `sum(exp.(p) .* x)` and
+their gradients) the ratios are 0.40 to 0.95 in 47 cases (2026-12-31, Xeon with AVX-512, Julia 1.13.4).
