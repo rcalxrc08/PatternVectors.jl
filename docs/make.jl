@@ -15,7 +15,12 @@ module DocumentationFormulas
 include(joinpath(@__DIR__, "formulas.jl"))
 end
 DocMeta.setdocmeta!(PatternVectors, :DocTestSetup, :(using PatternVectors); recursive = true)
-makedocs(format = Documenter.HTML(prettyurls = get(ENV, "CI", nothing) == "true", canonical = "https://rcalxrc08.github.io/PatternVectors.jl/", assets = ["assets/favicon.ico", "assets/figures.css", "assets/style.css", "assets/site.css", "assets/home.css", "assets/theme.js", "assets/page.js"], edit_link = "main"), repo = Remotes.GitHub("rcalxrc08", "PatternVectors.jl"), sitename = "PatternVectors.jl", modules = [PatternVectors], checkdocs = :exports, pages = ["Home" => "index.md", "Guides" => ["Getting started" => "usage.md", "Automatic differentiation" => "ad.md", "Performance" => "performance.md"], "Theory" => ["Patterns as linear maps" => "theory.md"], "Reference" => ["API" => "api.md"]])
+makedocs(format = Documenter.HTML(prettyurls = get(ENV, "CI", nothing) == "true", canonical = "https://rcalxrc08.github.io/PatternVectors.jl/", assets = ["assets/favicon.ico", "assets/figures.css", "assets/style.css", "assets/site.css", "assets/home.css", "assets/theme.js", "assets/page.js"], edit_link = "main"), repo = Remotes.GitHub("rcalxrc08", "PatternVectors.jl"), sitename = "PatternVectors.jl", modules = [PatternVectors], checkdocs = :exports, pages = [
+    "Home" => "index.md",
+    "Guides" => ["Use a pattern" => "usage.md", "Differentiate through a pattern" => "ad.md", "What you gain" => "performance.md"],
+    "Explanation" => ["Patterns as linear maps" => "theory.md"],
+    "Reference" => ["API" => "api.md"],
+])
 # The pages that are gone: their addresses lead to the page that has the subject now.
 for (old, new) in ("patterns" => "https://rcalxrc08.github.io/PatternVectors.jl/usage/#New-patterns",)
     page = """<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>This page moved</title><link rel="canonical" href="$new"><meta http-equiv="refresh" content="0; url=$new"><p>This page moved to <a href="$new">$new</a>.</p></html>"""

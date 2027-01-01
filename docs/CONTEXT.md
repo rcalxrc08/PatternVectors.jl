@@ -6,18 +6,18 @@ The Documenter site, published with GitHub Pages from Actions (`DeployPage.yml`)
 
 | Load | Why |
 |:--|:--|
-| `make.jl` | pages (Guides, Theory and Reference), the addresses of the pages that are gone, `checkdocs = :exports`, assets copied from `etc/` |
-| `figures.jl` | the home page figures (every pattern as a strip of cells), the gradient chart of `performance.md`, `hero_stats()` |
-| `surface.jl` | palette and colour helpers used by `figures.jl` |
+| `make.jl` | pages (Guides, Explanation and Reference), the addresses of the pages that are gone, `checkdocs = :exports`, assets copied from `etc/` |
+| `figures.jl` | the picture of the home page (the weights of its code and the four stored values), the charts of `performance.md` |
+| `src/assets/measurements.toml` | the measured times of the gradients |
 | `formulas.jl` | Newton–Cotes weights, panel and composite errors generated with Symbolics for `theory.md`; checks that the composite weights are the patterns of the page |
-| `references/docs_design.md` | the shared site design, table alignment, what is static data |
+| `references/docs_design.md` | the reader, the job of each page, the rules of the text and of the look |
 | `references/public_api.md` | every exported name is documented |
 | `references/workflows.md` | how to build the docs locally |
 
 ## Process
 
 - The design files are identical copies across the rcalxrc08 packages: edit them together (`references/docs_design.md`).
-- The gradient chart of `performance.md` is static data in `figures.jl`: update the table and the chart together.
+- The gradient chart of `performance.md` draws `src/assets/measurements.toml`: write new measurements there.
 - `ad.md` "Mooncake" follows `ext/MooncakeExt.jl`: the forward rules apply to device arrays only (`_is_primitive`, D-011);
   change the page with that condition (#34 measured the CPU alternative).
 - A changed signature updates its docstring, the page that shows it and `references/public_api.md` in the same commit.

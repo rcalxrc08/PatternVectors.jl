@@ -1,0 +1,18 @@
+# The times shown in the chart of performance.md, measured by hand on the author's PC with benchmark/docs_tables.jl.
+# docs/figures.jl draws them.
+measured = "November 2026"
+cpu = "Intel Core i7-8550U, one thread"
+versions = "Julia 1.13"
+elements = 100_000
+
+# μs, a gradient with the weights w as a dense vector and as a PatternVector
+[gradient]
+packages = ["Zygote", "Mooncake", "Enzyme"]
+[[gradient.cases]]
+formula = "sum(w .* x)"
+dense = [1860, 11600, 1680]
+pattern = [959, 864, 794]
+[[gradient.cases]]
+formula = "sum(sin.(w .* x) .* exp.(w))"
+dense = [7400, 18800, 9810]
+pattern = [4690, 12700, 9000]

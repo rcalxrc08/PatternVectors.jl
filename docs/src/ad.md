@@ -1,86 +1,64 @@
-```@raw html
-<div class="fc-page-head">
-<p class="fc-kicker"><span>Guide</span> Gradients on the pattern values</p>
-```
+# Differentiate through a pattern
 
-# Automatic differentiation
+A pattern has a few values, so a derivative in it has a few numbers. Enzyme and Mooncake compute only those. Zygote does the same when the formula has patterns only.
 
-```@raw html
-</div>
-```
+- **With patterns only, or for a gradient that runs rarely**: Zygote is the least code
+- **With long arrays too, for the shortest time**: Enzyme or Mooncake, see [What you gain](performance.md#In-a-gradient)
+- **On a GPU**: Zygote or Mooncake
+- **With ReverseDiff**: a pattern can be a constant next to tracked values, and has no derivative of its own
 
-| Backend | Support | Gradient with respect to a `PatternVector` |
-|:--|:--|:--|
-| [Zygote.jl](https://github.com/FluxML/Zygote.jl) | ChainRules rules shipped with the package | a `PatternVector` for expressions involving only patterns, a dense vector when mixed with dense arrays |
-| [Mooncake.jl](https://github.com/chalk-lab/Mooncake.jl) | package extension, with a dedicated rule for broadcasts mixing `PatternVector`s and arrays (CPU and CUDA) | a structural tangent holding the gradient of the pattern fields |
-| [ReverseDiff.jl](https://github.com/JuliaDiff/ReverseDiff.jl) | package extension (ReverseDiff 1.18 or later), for broadcasts mixing `PatternVector`s with tracked values | not available: a `PatternVector` enters as a constant |
-| [Enzyme.jl](https://github.com/EnzymeAD/Enzyme.jl) | works natively, no extension needed | pass the vector as `Active`: the result is a `PatternVector` whose `.pattern` holds the gradient |
-
-With Mooncake and Enzyme the gradient with respect to a `PatternVector` is accumulated directly on its pattern values,
-never on a dense vector ([The gradient on the values](theory.md#Gradients)): when only patterns are involved, its cost does not depend on the length.
+Usually you differentiate in the values, and build the pattern inside the function.
 
 ## Zygote
 
 ```@example ad
 using PatternVectors, Zygote
-f(a, b, x) = sum(sin.(PatternVector(length(x), EvenOddPattern(a, b))) .* x)
-Zygote.gradient(f, 0.3, 0.5, rand(100))
+x = [0.3, -1.2, 0.7, 2.1]
+weighted(a, b) = sum(PatternVector(4, EvenOddPattern(a, b)) .* x)
+Zygote.gradient(weighted, 0.3, 0.5)
 ```
 
-An expression on `PatternVector`s only is differentiated on the patterns, whatever the length:
+The gradient in the vector itself is a pattern when the formula has only patterns:
 
 ```@example ad
 v = PatternVector(10^12, PaddedEvenOddPattern(1.0, 2.0, 3.0, 4.0))
-Zygote.gradient(v -> sum(v .* v), v)
+Zygote.gradient(v -> sum(v .* v), v)[1]
 ```
 
-### The cotangent of `sum`
+### Sums of your own arrays get cheaper too
 
-The ChainRules rule of `sum` that ships with the package applies to every vector, dense arrays and `CuArray`s
-included: the cotangent of `sum(x)` is `PatternVector(length(x), FillPattern(Δ))`. It is O(1) in memory and `isbits`,
-so it enters CPU loops and GPU kernels as it is. Zygote's own rule materializes a full array of the length of `x`,
-and `FillArrays.Fill`, the usual lazy alternative, is materialized by broadcasts of functions of three arguments
-(`muladd`, `ifelse`), which a `PatternVector` evaluates once.
+Loading this package changes how Zygote differentiates `sum`, for every vector. The derivative of a sum is the same number for each element, and it is now a pattern and not a full array:
 
 ```@example ad
-x = rand(5)
-Zygote.gradient(x -> sum(x) * 2, x)[1]
+Zygote.gradient(x -> 2 * sum(x), x)[1]
 ```
 
-Zygote gradients with Zygote 0.7.18, n = 10^6, Float64 on the CPU and Float32 on a GPU (NVIDIA MX150), minimum time
-and memory allocated, this rule against Zygote's own:
-
-| gradient of | CPU | CPU memory | GPU | GPU memory |
-|:--|--:|--:|--:|--:|
-| `sum(x)` | 0.47 ms vs 3.3 ms | 0.6 KB vs 7.6 MB | 0.16 ms vs 0.32 ms | 1 KB vs 3.8 MB |
-| `sum(x .* w)` | 12.2 ms vs 15.2 ms | 22.9 MB vs 30.5 MB | 0.86 ms vs 1.17 ms | 11.4 MB vs 15.3 MB |
-| `sum(exp.(x .* w))` | 26.3 ms vs 30.3 ms | 38.1 MB vs 45.8 MB | 1.19 ms vs 1.48 ms | 11.4 MB vs 15.3 MB |
-| `sum(muladd.(x, w, b))` | same (noise) | 61.0 MB vs 68.7 MB | 1.97 ms vs 2.32 ms | 15.3 MB vs 19.1 MB |
-| `2 * sum(x .* w) + sum(b)` | 9.6 ms vs 21.8 ms | 22.9 MB vs 38.1 MB | 1.04 ms vs 1.51 ms | 11.4 MB vs 19.1 MB |
-| `sum(x) * sum(w)` | 0.94 ms vs 7.7 ms | 0.8 KB vs 15.3 MB | 0.35 ms vs 0.59 ms | 1.9 KB vs 7.6 MB |
-
-At n = 10^6, broadcasting constants:
-
-| | `Fill` | `PatternVector` with a `FillPattern` |
-|:--|:--|:--|
-| `a .* b`, `exp.(a)`, `a .* b .+ c` | a `Fill`, O(1) | a `PatternVector`, O(1) |
-| `muladd.(a, b, c)`, `muladd.(a, 2, 1)`, `ifelse.(a .> 0, a, b)` | an `Array`: 2.1 ms, 7.6 MB | a `PatternVector`: 20 ns, no allocation |
+For a million elements `sum(x)` needs less than a kilobyte in place of 7.6 MB.
 
 ## Mooncake
 
-Reverse mode uses the rule of the extension for broadcasts that mix `PatternVector`s with arrays, on the CPU and on CUDA.
-
-Forward mode (`AutoMooncakeForward`) differs by device:
-- **On CUDA arrays** the same broadcasts and `dot` have forward rules. A `PatternVector` is evaluated from its few pattern
-  values and their tangents, never materialized as a dense array.
-- **On the CPU** there are no such rules, and Mooncake derives the forward pass from the Julia code. We measured this to
-  be as fast as the rules or faster: a rule that writes values and tangents in one pass was up to 2.7 times slower on
-  CPU arrays, and no faster on CUDA ([#34](https://github.com/rcalxrc08/PatternVectors.jl/issues/34)).
-
-Which backend works on which device, and the upstream issues behind the gaps, is tracked in [#33](https://github.com/rcalxrc08/PatternVectors.jl/issues/33). See the
-[Mooncake documentation](https://chalk-lab.github.io/Mooncake.jl/stable/) for its forward and reverse modes.
+```julia
+using Mooncake
+cache = Mooncake.prepare_gradient_cache(weighted, 0.3, 0.5)
+value, (_, da, db) = Mooncake.value_and_gradient!!(cache, weighted, 0.3, 0.5)
+```
 
 ## Enzyme
 
-A `PatternVector` is an immutable struct: pass it as `Active` (a `Duplicated` shadow stays zero), and pass constant
-dense arrays as `Duplicated` or enable `set_runtime_activity`, as for any broadcast in Enzyme.
+```julia
+using Enzyme
+Enzyme.autodiff(Enzyme.Reverse, Const(weighted), Active, Active(0.3), Active(0.5))[1]
+```
+
+To differentiate in a `PatternVector`, pass it as `Active`, and not as `Duplicated`, whose result stays zero. The gradient is in the field `pattern` of the result. If you get an error on runtime activity, use `Enzyme.set_runtime_activity(Enzyme.Reverse)`.
+
+## Two gradients in a vector
+
+If you differentiate in the `PatternVector` itself, the packages answer two different questions:
+
+- **Zygote** gives the derivative in each element, as for any vector
+- **Enzyme and Mooncake** give the derivative in each stored value, which is the sum over the elements with that value
+
+Take `sum(v .* v)` with the values 1, 2, 3, 4 above and a million elements. Zygote has `4.0` at the even places, and Enzyme has about `2.0e6`, which is half a million times `4.0`. Both are right. The derivatives in the numbers that you gave, such as `a` and `b` above, are the same with every package.
+
+[Patterns as linear maps](theory.md#Gradients) has the formula of the gradient and its proof.
