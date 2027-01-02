@@ -6,7 +6,7 @@ The suite that AirspeedVelocity.jl compares on every pull request (D-014), and t
 
 | Load | Why |
 |:--|:--|
-| `benchmarks.jl` | `SUITE`: every pattern against the dense vector, three element types (Float16, Float64, duals), functions and gradients (Zygote, Mooncake). Keep it small: the comment of a pull request cannot exceed 65,536 characters |
+| `benchmarks.jl` | `SUITE`, 50 rows: every pattern alone, in a broadcast with an array and in `dot`; the `Int8` weights of a quadrature with real, `Float32`, complex and dual arrays; gradients with Zygote, Mooncake and ReverseDiff |
 | `docs_tables.jl` | prints the table of the README "Performance" and of `docs/src/performance.md`: dense against PatternVector, forward and gradients (Zygote, Mooncake, Enzyme), n = 10^3 and 10^5; the numbers of the figure are copied in `docs/figures.jl` |
 | `Project.toml` | the environment of both |
 | `references/performance.md` | the last measured numbers and how to measure |
@@ -20,7 +20,10 @@ The suite that AirspeedVelocity.jl compares on every pull request (D-014), and t
   the same code (rcalxrc08/FinancialFFT.jl#162). A wide ± is noise by itself (2.01 ± 2.7 on the same code, FinancialClosedForms.jl#13). Locally `ab_bench.py` of the kaimon-workflow tools runs the same suite, or a part of it, on
   two versions in alternating fresh processes.
 - On a breaking release keep the previous version in the package's own `[compat]` of `Project.toml` here: AirspeedVelocity installs both versions in it.
-- The dense benchmarks are the control: their ratio should be 1. Numbers written down come from an idle machine.
+- **A row has a reason** (D-016): it measures a path of the package that no other row measures, or a use in a package that depends on this one. At least some
+  microseconds, but for the rows that show that a pattern alone does not grow with its length; at most some MB a call, or the garbage collector decides the time. A new row
+  replaces one that always moved with another: `bench_history.py` of the kaimon-workflow tools reads the comments of the past pull requests.
+- The two rows `array, control` are dense vectors: their ratio should be 1. Numbers written down come from an idle machine.
 
 ## Outputs
 

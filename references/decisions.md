@@ -164,3 +164,12 @@ were set at the same time.
 - **Why:** the author's choice (2026-12-27) for the packages that are not in the General registry. Of 1.10 only the workaround of D-012 was left here.
 - **Consequences:** `src/02_broadcast/flatten.jl` is gone; nothing changes from 1.11 on, where `flatten_broadcast` was already Base's function.
 - **Status:** active
+
+## D-016 (2027-01-02) The suite has a row for each path, not a grid of cases
+
+- **Decision:** 50 benchmarks in place of 266. Every pattern once alone, in a broadcast and in `dot`; then the use of the packages that depend on this one, `Int8` weights next to real, `Float32`, complex and dual arrays; gradients
+  with the back-ends that have a rule here. Two dense rows as a control.
+- **Why:** half of the rows timed dense vectors, which are Julia's; on pull requests that changed no code, 6 rows each time moved by more than 20%; 30 minutes. No row had `Int8` weights, `Float32`, complex numbers, `dot` or ReverseDiff.
+- **Consequences:** how a row is chosen is in `benchmark/CONTEXT.md`.
+- **Alternatives:** the same grid with fewer element types: it still would not measure what FinancialFFT calls.
+- **Status:** active
