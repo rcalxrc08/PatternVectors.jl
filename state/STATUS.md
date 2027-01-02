@@ -1,9 +1,11 @@
 # Status
 
 _What is in flight. Layer 4: volatile, rewritten freely; GitHub issues are the source of truth for tasks, this file is
-the index an agent reads first._ Updated: 2026-12-28
+the index an agent reads first._ Updated: 2027-01-02
 
 ## Current focus
+
+Documentation redesigned (2027-01-01, #50): the home page says when the package is not useful too. The choices are in `references/docs_design.md`. `exp` and `sum` of a pattern alone are not faster in `Float32`, a few values being computed only: a note says so (#49, closes #48).
 
 Unreleased (2026-12-28), D-015: Julia 1.10 dropped (the author's choice, 2026-12-27), and with it `src/02_broadcast/flatten.jl`; the compat floor is 1.11, CI runs Julia 1.
 
